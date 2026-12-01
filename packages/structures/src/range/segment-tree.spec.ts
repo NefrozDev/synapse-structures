@@ -83,6 +83,28 @@ describe('SegmentTree', () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
+  it('returns the identity reference itself for an empty range without combining', () => {
+    const identity = { total: 0 };
+    const combine = vi.fn((a: { total: number }, b: { total: number }) => ({
+      total: a.total + b.total,
+    }));
+    const t = new SegmentTree([{ total: 1 }, { total: 2 }], combine, identity);
+    combine.mockClear();
+    expect(t.query(1, 1)).toBe(identity);
+    expect(combine).not.toHaveBeenCalled();
+  });
+
+  it('uses Object.is semantics to decide whether update is a no-op', () => {
+    const t = new SegmentTree([Number.NaN, 0], sum, 0);
+    const listener = vi.fn();
+    t.subscribe(listener);
+    t.update(0, Number.NaN);
+    expect(listener).not.toHaveBeenCalled();
+    t.update(1, -0);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(Object.is(t.get(1), -0)).toBe(true);
+  });
+
   it('does not alias the input array', () => {
     const input = [1, 2, 3];
     const t = new SegmentTree(input, sum, 0);

@@ -59,6 +59,7 @@ export class SegmentTree<T> extends Observable implements Iterable<T> {
         `Invalid range [${start}, ${end}) for size ${this.n}`,
       );
     }
+    if (start === end) return this.identity;
     // Keep the left and right accumulators apart so combine stays in left-to-right order.
     let left = this.identity;
     let right = this.identity;

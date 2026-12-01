@@ -61,6 +61,32 @@ describe('FenwickTree', () => {
     expect(() => new FenwickTree(Number.NaN)).toThrow(RangeError);
   });
 
+  it('rejects non-finite deltas, values and indices', () => {
+    const t = new FenwickTree([1, 2, 3]);
+    const listener = vi.fn();
+    t.subscribe(listener);
+    expect(() => t.add(0, Number.NaN)).toThrow(RangeError);
+    expect(() => t.add(0, Infinity)).toThrow(RangeError);
+    expect(() => t.add(Infinity, 1)).toThrow(RangeError);
+    expect(() => t.add(Number.NaN, 1)).toThrow(RangeError);
+    expect(() => t.prefixSum(Infinity)).toThrow(RangeError);
+    expect(() => t.prefixSum(Number.NaN)).toThrow(RangeError);
+    expect(() => t.rangeSum(0, Infinity)).toThrow(RangeError);
+    expect(() => new FenwickTree([1, Number.NaN])).toThrow(RangeError);
+    expect(() => new FenwickTree([Infinity])).toThrow(RangeError);
+    expect(() => new FenwickTree(Infinity)).toThrow(RangeError);
+    expect(listener).not.toHaveBeenCalled();
+    expect([...t]).toEqual([1, 2, 3]);
+  });
+
+  it('does not emit probe events during plain iteration', () => {
+    const t = new FenwickTree([1, 2, 3, 4, 5]);
+    const count = vi.fn();
+    attachProbe(t, { count });
+    expect([...t]).toEqual([1, 2, 3, 4, 5]);
+    expect(count).not.toHaveBeenCalled();
+  });
+
   it('does not notify or change state when add is rejected', () => {
     const t = new FenwickTree([1, 2, 3]);
     const listener = vi.fn();

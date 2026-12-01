@@ -16,6 +16,9 @@ export class FenwickTree extends Observable implements Iterable<number> {
       this.tree = new Array<number>(this.n + 1).fill(0);
       return;
     }
+    if (!sizeOrValues.every(Number.isFinite)) {
+      throw new RangeError('Values must be finite numbers');
+    }
     this.n = sizeOrValues.length;
     this.tree = new Array<number>(this.n + 1).fill(0);
     // O(n) build: push each node's total into its parent.
@@ -33,6 +36,9 @@ export class FenwickTree extends Observable implements Iterable<number> {
 
   add(i: number, delta: number): void {
     this.checkIndex(i);
+    if (!Number.isFinite(delta)) {
+      throw new RangeError(`Invalid delta ${delta}`);
+    }
     if (delta === 0) return;
     // `j & -j` isolates the lowest set bit: the step to the next node covering this index.
     for (let j = i + 1; j <= this.n; j += j & -j) {
@@ -74,7 +80,14 @@ export class FenwickTree extends Observable implements Iterable<number> {
   }
 
   private *items(): Generator<number> {
-    for (let i = 0; i < this.n; i++) yield this.rangeSum(i, i + 1);
+    // Invert the O(n) build: subtract each node's total from its parent to recover raw values.
+    const raw = [...this.tree];
+    for (let j = 1; j <= this.n; j++) {
+      const parent = j + (j & -j);
+      if (parent <= this.n)
+        raw[parent] = (raw[parent] as number) - (this.tree[j] as number);
+    }
+    for (let j = 1; j <= this.n; j++) yield raw[j] as number;
   }
 
   /** Sum of the first `count` elements. */
