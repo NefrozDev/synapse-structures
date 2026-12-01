@@ -16,3 +16,6 @@ export { AVLTree } from './tree/avl-tree';
 export { Trie } from './tree/trie';
 export { SegmentTree } from './range/segment-tree';
 export { FenwickTree } from './range/fenwick-tree';
+export { UnionFind } from './sets/union-find';
+export { LRUCache } from './sets/lru-cache';
+export type { LRUCacheOptions } from './sets/lru-cache';
