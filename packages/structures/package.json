@@ -1,6 +1,6 @@
 {
   "name": "@synapse-engineering/structures",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency data structures for TypeScript",
   "license": "MIT",
   "author": "Steven De Moor (Synapse Engineering)",
