@@ -23,6 +23,13 @@
 - Keys use `Map` semantics (SameValueZero).
 - Core coverage ≥ 90% lines and branches, enforced in Vitest config (fails CI).
 - License MIT. Code, comments and commits in English, using conventional commits.
+- **Probe events (spec §9).** Every structure reports through `this.probe?.count(event)`:
+  - `compare` on every comparator call (use the protected `cmp(a, b)` helper from Task 2);
+  - `rotation` on each AVL rotation;
+  - `resize` on each buffer reallocation;
+  - `visit` for each node or vertex a traversal or algorithm yields or expands.
+- **Probe tests.** Each structure task adds one test that attaches a fake probe with
+  `attachProbe` (from `src/core/probe.ts`) and asserts the counts for one known operation.
 
 ## Review Focus
 
@@ -63,8 +70,16 @@
   - `class ConcurrentModificationError extends Error`, `class GraphError extends Error` (vertex not found, cycle in topological sort, negative weight).
   - `type Comparator<T> = (a: T, b: T) => number`, `defaultCompare(a: number | string, b: number | string): number`
   - `interface Collection<T> extends Iterable<T> { readonly size: number; isEmpty(): boolean; clear(): void; toArray(): T[] }`
+  - `src/core/probe.ts`, internal (not exported from `index.ts`):
+    - `type ProbeEvent = 'compare' | 'rotation' | 'resize' | 'visit'`;
+    - `interface Probe { count(event: ProbeEvent, n?: number): void }`;
+    - `function attachProbe(target: Observable, probe: Probe | undefined): void`.
+  - `Observable` gains `protected probe: Probe | undefined` and a protected helper `cmp<T>(compare: Comparator<T>, a: T, b: T): number`, which counts `compare` and then delegates.
+  - Also fold in the Task 1 review minors: core `tsconfig.lib.json` `types: []`, and a `.gitattributes` with `* text=auto eol=lf`.
 
 - [ ] **Step 1: Write the failing tests** for a test-only `Counter extends Observable`:
+  - `attachProbe` with a fake probe, then `cmp` called 3 times, gives `compare` counted 3;
+  - with no probe attached, `cmp` still returns the comparator result;
   - `notify()` calls each listener exactly once (`vi.fn()` count 1);
   - the unsubscribe function stops further calls;
   - a listener that unsubscribes itself during notify does not prevent the next listener;
@@ -389,10 +404,54 @@
 - [ ] **Step 5:** `npx nx build structures-angular`. Expected: APF output in `dist/packages/structures-angular`.
 - [ ] **Step 6:** Commit `feat(structures-angular): add reactive() signal wrapper`.
 
+### Task 13b: Metrics entry — `instrument()` and `compareStructures()`
+
+**Files:**
+- Create: `packages/structures/src/metrics/index.ts`, `metrics/instrument.ts`, `metrics/recorder.ts`, `metrics/compare-structures.ts`, `metrics/rng.ts`
+- Modify: `packages/structures/tsup.config.ts` (second entry `metrics/index`), and `package.json` `exports["./metrics"]` with `types` + `import`
+- Test: `metrics/*.spec.ts`
+
+**Interfaces:**
+- Consumes: `attachProbe`, `Probe`, `ProbeEvent` (Task 2), and every structure.
+- Produces:
+  - `interface MethodStats { calls: number; totalMs: number; avgMs: number; p95Ms: number }`
+  - `interface MetricsReport { methods: Record<string, MethodStats>; counters: Record<ProbeEvent, number> }`
+  - `interface MetricsRecorder { report(): MetricsReport; reset(): void }`
+  - `type Instrumented<S extends Observable> = S & { readonly metrics: MetricsRecorder }`
+  - `function instrument<S extends Observable>(structure: S, options?: { now?: () => number }): Instrumented<S>`:
+    - Proxy-based; function properties are wrapped and called with `this` set to the target;
+    - getters pass through, and `Symbol.iterator` and generator methods count calls only;
+    - p95 comes from a reservoir of 1 024 samples.
+  - `interface Workload<S> { name: string; run(structure: S, rng: () => number): void }`
+  - `interface ComparisonResult { candidate: string; medianMs: number; counters: Record<ProbeEvent, number> }`
+  - `function compareStructures<S extends Observable>(workload: Workload<S>, candidates: Record<string, () => S>, options?: { runs?: number; warmup?: number; seed?: number; now?: () => number }): { results: ComparisonResult[]; toTable(): string }`
+    - Defaults: `runs` 5, `warmup` 1, `seed` 42.
+  - `function createRng(seed: number): () => number` (mulberry32, values in [0, 1)).
+
+- [ ] **Step 1: Write the failing tests:**
+  - `instrument(new Stack())` then 3 pushes and 1 pop gives `report().methods.push.calls === 3` and `pop.calls === 1`;
+  - the instrumented structure behaves the same: `peek()` result and `size` are unchanged;
+  - with an injected `now` returning 0, 10, 20, 30…: `totalMs`, `avgMs` and `p95Ms` are exact;
+  - `instrument(new AVLTree())` with 3 ascending adds gives `counters.rotation >= 1` and `counters.compare > 0`;
+  - `reset()` zeroes everything;
+  - a method that throws still records the call and rethrows the same error;
+  - uninstrumented structures emit nothing (a non-instrumented twin's probe field stays `undefined`);
+  - `createRng(42)` gives a deterministic sequence, all values in [0, 1);
+  - `compareStructures` with a fake `now`:
+    - one result per candidate, in insertion order;
+    - the workload runs `runs + warmup` times per candidate (spy);
+    - warm-up runs are excluded from the median;
+    - `toTable()` contains every candidate name;
+  - `runs: 0` throws `RangeError`.
+- [ ] **Step 2:** `npx nx test structures`. Expected: FAIL.
+- [ ] **Step 3:** Implement.
+- [ ] **Step 4:** `npx nx test structures`, then `npx nx build structures`. Expected: PASS, and `dist/metrics/index.js` plus `.d.ts` exist.
+- [ ] **Step 5:** Commit `feat(structures): add metrics entry with instrument and compareStructures`.
+
 ### Task 14: Docs and benchmarks
 
 **Files:**
-- Create: `packages/structures/README.md`, `packages/structures-angular/README.md`, `typedoc.json`, `packages/structures/bench/*.bench.ts`
+- Create: `packages/structures/README.md` (incl. a Metrics section: instrument, compareStructures, "counters are reliable, timings indicative"), `packages/structures-angular/README.md`, `typedoc.json` (entry points incl. `src/metrics/index.ts`), `packages/structures/bench/*.bench.ts`
 - Modify: root `README.md`, `CONTRIBUTING.md`
 
 - [ ] **Step 1:** Write the READMEs:

@@ -199,7 +199,47 @@ the comparator is not inserted again (`add` returns `false`). `Trie` stores stri
 are out of scope. Node ≥ 22.22. The repository is public from day one, under the MIT license. Core
 coverage ≥ 90% is a CI gate that fails the build.
 
-## 9. Left to the builder
+## 9. Metrics (added 2026-12-01, approved by the author)
+
+**Why:** to quickly see which structure suits a given task, by measuring real workloads.
+
+**Where:** a subpath entry, `@synapse-engineering/structures/metrics`. It is tree-shaken away when
+unused.
+
+**Core hook:** `Observable` holds an optional internal probe. Structures report events at their
+key points:
+
+| Event | Emitted when |
+|-------|--------------|
+| `compare` | a comparator call |
+| `rotation` | an AVL rotation |
+| `resize` | a buffer is reallocated |
+| `visit` | a node or vertex is yielded or expanded by a traversal or algorithm |
+
+When no probe is attached, the hook costs one `undefined` check. The probe is attached only
+through the metrics entry. It is not part of the public core API.
+
+**`instrument(structure)`:**
+- Returns a proxy, with the same type plus a `metrics` property.
+- Per public method, it records call count, total, average and p95 time. p95 comes from a bounded
+  reservoir of 1 024 samples.
+- It also records the probe counters.
+- `metrics.report()` returns a plain object, and `metrics.reset()` clears it.
+- Methods run with `this` bound to the real target, so `#private` fields work.
+
+**`compareStructures(workload, candidates, options?)`:**
+- Runs the same `workload.run(structure, rng)` on every candidate factory.
+- Defaults: 1 warm-up run and 5 measured runs. It reports the median time and the counters.
+- A seeded RNG (`createRng(seed)`) makes runs reproducible.
+- Returns results plus a `toTable()` string.
+
+Timings are indicative, because JavaScript timers are noisy. Counters are the reliable basis for
+comparison, and the docs say so.
+
+**Not in v1:** decorators (they would cost something even when unused, and can't be toggled
+from an app), and Angular-specific metrics UI.
+
+## 10. Left to the builder
 
 - Core bundler (tsup vs `@nx/js:tsc`/Vite library mode), as long as the output is ESM + `.d.ts`.
 - Internal representation of each structure (arrays vs nodes, adjacency map, etc.).
