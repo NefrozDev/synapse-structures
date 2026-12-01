@@ -12,11 +12,6 @@ const eslintConfig = [
         'error',
         {
           ignoredFiles: ['{projectRoot}/eslint.config.{js,cjs,mjs,ts,cts,mts}'],
-          // Peer deps are declared ahead of the code that uses them; remove once src imports them.
-          ignoredDependencies: [
-            '@angular/core',
-            '@synapse-engineering/structures',
-          ],
         },
       ],
     },
