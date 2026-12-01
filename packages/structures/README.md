@@ -110,7 +110,7 @@ Listeners that throw do not stop the others: every listener runs, then the error
 
 ### Heaps
 
-Both are min-heaps: the smallest element according to the comparator comes out first.
+Both are min-heaps: the smallest element according to the comparator comes out first. Iteration is in heap order; `toSortedArray()` returns a sorted copy without changing the heap or notifying.
 
 | Structure                      | Operation                    | Time                              |
 | ------------------------------ | ---------------------------- | --------------------------------- |
@@ -122,6 +122,7 @@ Both are min-heaps: the smallest element according to the comparator comes out f
 | `PriorityQueue<T>` (on a heap) | `enqueue`, `dequeue`         | O(log n)                          |
 |                                | `peek`, `clear`              | O(1)                              |
 |                                | `from()`                     | O(n)                              |
+|                                | `toSortedArray()`            | O(n log n)                        |
 |                                | iteration, `toArray()`       | O(n), heap order, from a snapshot |
 
 ### Trees

@@ -90,6 +90,57 @@ describe('PriorityQueue', () => {
     expect(queueCount.mock.calls.length).toBe(heapCount.mock.calls.length);
   });
 
+  describe('toSortedArray', () => {
+    it('returns the elements in priority order without changing the queue', () => {
+      const q = PriorityQueue.from([5, 1, 4, 1, 3]);
+      const listener = vi.fn();
+      q.subscribe(listener);
+      const live = q[Symbol.iterator]();
+      expect(q.toSortedArray()).toEqual([1, 1, 3, 4, 5]);
+      expect(listener).not.toHaveBeenCalled();
+      expect(q.size).toBe(5);
+      expect(q.peek()).toBe(1);
+      // Not a mutation: a live iterator stays valid.
+      expect(() => live.next()).not.toThrow();
+      expect([...q].sort((a, b) => a - b)).toEqual([1, 1, 3, 4, 5]);
+    });
+
+    it('follows the comparator and handles empty and single-element queues', () => {
+      const max = PriorityQueue.from([2, 9, 4], (a, b) => b - a);
+      expect(max.toSortedArray()).toEqual([9, 4, 2]);
+      expect(new PriorityQueue<number>().toSortedArray()).toEqual([]);
+      expect(PriorityQueue.from(['x']).toSortedArray()).toEqual(['x']);
+    });
+
+    it('returns a new array each time', () => {
+      const q = PriorityQueue.from([2, 1]);
+      const first = q.toSortedArray();
+      first.push(0);
+      expect(q.toSortedArray()).toEqual([1, 2]);
+    });
+
+    it('reports its comparator calls to the probe', () => {
+      const q = PriorityQueue.from([3, 1, 2]);
+      const count = vi.fn();
+      attachProbe(q, { count });
+      q.toSortedArray();
+      expect(count).toHaveBeenCalledWith('compare');
+    });
+
+    it('property: equals the dequeue order', () => {
+      fc.assert(
+        fc.property(fc.array(fc.integer()), (values) => {
+          const q = PriorityQueue.from(values);
+          const sorted = q.toSortedArray();
+          const drained: number[] = [];
+          for (let v = q.dequeue(); v !== undefined; v = q.dequeue())
+            drained.push(v);
+          expect(sorted).toEqual(drained);
+        }),
+      );
+    });
+  });
+
   it('reports compares made by dequeue', () => {
     const q = PriorityQueue.from([1, 2, 3]);
     const count = vi.fn();

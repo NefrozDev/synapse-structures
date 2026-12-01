@@ -74,7 +74,14 @@ export class PriorityQueue<T> extends Observable implements Collection<T> {
     this.notify();
   }
 
-  /** Heap order, not priority order; use dequeue() for ordered access. */
+  /** Returns the elements in priority order (smallest first) without modifying the queue or notifying. O(n log n). */
+  toSortedArray(): T[] {
+    // The inner heap runs the comparator, so it must report to our probe.
+    attachProbe(this.items, this.probe);
+    return this.items.toSortedArray();
+  }
+
+  /** Heap order, not priority order; use toSortedArray() or dequeue() for ordered access. */
   toArray(): T[] {
     return [...this];
   }
