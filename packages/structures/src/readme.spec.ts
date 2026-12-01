@@ -35,6 +35,11 @@ const rootReadme = readFileSync(
 );
 const self = readFileSync(fileURLToPath(import.meta.url), 'utf8');
 
+// The README's compareStructures example runs 2 000 sorted inserts into an
+// unbalanced BST (~2M comparisons) six times; with coverage on a CI runner that
+// exceeds Vitest's 5 s default.
+const COMPARE_TIMEOUT_MS = 30_000;
+
 let logs: unknown[];
 
 beforeEach(() => {
@@ -225,29 +230,33 @@ describe('README examples', () => {
     expect(tree.size).toBe(1000);
   });
 
-  it('compareStructures', () => {
-    type SortedSet = AVLTree<number> | BinarySearchTree<number>;
+  it(
+    'compareStructures',
+    () => {
+      type SortedSet = AVLTree<number> | BinarySearchTree<number>;
 
-    const ascendingInserts: Workload<SortedSet> = {
-      name: 'ascending inserts',
-      run(set) {
-        for (let i = 0; i < 2000; i++) set.add(i);
-        for (let i = 0; i < 2000; i++) set.has(i);
-      },
-    };
+      const ascendingInserts: Workload<SortedSet> = {
+        name: 'ascending inserts',
+        run(set) {
+          for (let i = 0; i < 2000; i++) set.add(i);
+          for (let i = 0; i < 2000; i++) set.has(i);
+        },
+      };
 
-    const comparison = compareStructures(ascendingInserts, {
-      AVLTree: () => new AVLTree<number>(),
-      BinarySearchTree: () => new BinarySearchTree<number>(),
-    });
-    console.log(comparison.toTable());
+      const comparison = compareStructures(ascendingInserts, {
+        AVLTree: () => new AVLTree<number>(),
+        BinarySearchTree: () => new BinarySearchTree<number>(),
+      });
+      console.log(comparison.toTable());
 
-    const [avl, bst] = comparison.results;
-    expect(avl?.counters.rotation).toBeGreaterThan(0);
-    expect(bst?.counters.rotation).toBe(0);
-    expect(avl?.counters.compare).toBeLessThan(bst?.counters.compare ?? 0);
-    expect(logs).toHaveLength(1);
-  });
+      const [avl, bst] = comparison.results;
+      expect(avl?.counters.rotation).toBeGreaterThan(0);
+      expect(bst?.counters.rotation).toBe(0);
+      expect(avl?.counters.compare).toBeLessThan(bst?.counters.compare ?? 0);
+      expect(logs).toHaveLength(1);
+    },
+    COMPARE_TIMEOUT_MS,
+  );
 });
 
 describe('README conventions', () => {
@@ -351,37 +360,41 @@ describe('README sync', () => {
     }
   });
 
-  it('shows the compareStructures table with the real counters', () => {
-    const table = blocks(readme, 'text').find((block) =>
-      block.startsWith('candidate'),
-    );
-    expect(table).toBeDefined();
+  it(
+    'shows the compareStructures table with the real counters',
+    () => {
+      const table = blocks(readme, 'text').find((block) =>
+        block.startsWith('candidate'),
+      );
+      expect(table).toBeDefined();
 
-    const run = (set: AVLTree<number> | BinarySearchTree<number>): void => {
-      for (let i = 0; i < 2000; i++) set.add(i);
-      for (let i = 0; i < 2000; i++) set.has(i);
-    };
-    const actual = compareStructures(
-      { name: 'ascending inserts', run },
-      {
-        AVLTree: () => new AVLTree<number>(),
-        BinarySearchTree: () => new BinarySearchTree<number>(),
-      },
-    ).toTable();
+      const run = (set: AVLTree<number> | BinarySearchTree<number>): void => {
+        for (let i = 0; i < 2000; i++) set.add(i);
+        for (let i = 0; i < 2000; i++) set.has(i);
+      };
+      const actual = compareStructures(
+        { name: 'ascending inserts', run },
+        {
+          AVLTree: () => new AVLTree<number>(),
+          BinarySearchTree: () => new BinarySearchTree<number>(),
+        },
+      ).toTable();
 
-    // The timing column varies from run to run: compare the counter columns only.
-    const withoutTiming = (text: string): string[] =>
-      text
-        .trim()
-        .split('\n')
-        .filter((line) => !line.startsWith('-'))
-        .map((line) =>
-          line
-            .split('|')
-            .filter((_, i) => i !== 1)
-            .join('|'),
-        )
-        .map((line) => line.replace(/\s+/g, ' ').trim());
-    expect(withoutTiming(table as string)).toEqual(withoutTiming(actual));
-  });
+      // The timing column varies from run to run: compare the counter columns only.
+      const withoutTiming = (text: string): string[] =>
+        text
+          .trim()
+          .split('\n')
+          .filter((line) => !line.startsWith('-'))
+          .map((line) =>
+            line
+              .split('|')
+              .filter((_, i) => i !== 1)
+              .join('|'),
+          )
+          .map((line) => line.replace(/\s+/g, ' ').trim());
+      expect(withoutTiming(table as string)).toEqual(withoutTiming(actual));
+    },
+    COMPARE_TIMEOUT_MS,
+  );
 });
