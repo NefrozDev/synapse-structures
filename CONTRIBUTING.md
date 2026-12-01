@@ -20,15 +20,25 @@ npm ci
 Always go through Nx, so that dependencies between projects (the Angular package builds on the core) and caching work:
 
 ```sh
-npx nx run-many -t lint test build typecheck   # everything CI runs
-npx nx affected -t lint test build typecheck   # only what your change touches
+npx nx run-many -t lint test build typecheck docs   # everything CI runs (plus format:check)
+npx nx affected -t lint test build typecheck docs   # only what your change touches
 npx nx test structures                         # one project, one target
 npx nx run structures:docs                     # TypeDoc into dist/docs
 npx nx run structures:bench                    # benchmarks (not run in CI)
 npx nx format:write                            # Prettier
 ```
 
-Before opening a pull request, `run-many -t lint test build typecheck` and `structures:docs` must be green.
+Before opening a pull request, `nx format:check` and `run-many -t lint test build typecheck docs` must be green.
+
+## What CI runs
+
+On every pull request and every push to `main` (`.github/workflows/ci.yml`, Node 24):
+
+1. `npm ci`
+2. `npx nx format:check --base=origin/main`
+3. `npx nx run-many -t lint test build typecheck docs`: lint, unit tests with the 90 % coverage gate, builds, type checks and the TypeDoc build (zero warnings allowed).
+
+Benchmarks (`structures:bench`) are not part of CI.
 
 ## Test-driven development
 
@@ -74,6 +84,18 @@ One logical change per commit. Allowed types: `feat`, `fix`, `docs`, `test`, `re
 4. Describe what changed and why. Mention any change to the public API.
 
 A change to the public API of a released version needs a discussion first.
+
+## Releasing (maintainer)
+
+Releases are manual: run the **Release** workflow from the Actions tab. It builds both packages, then runs `nx release` (conventional commits, independent versions, one changelog and GitHub release per package, tags `<project>@<version>`) and publishes to npm with trusted publishing (OIDC) and provenance. No npm token is stored in the repository. Run it with `dry-run` first (the default).
+
+One-time checklist before the first release:
+
+- [ ] Create the public GitHub repository and push `main`.
+- [ ] Add `repository` (`{ "type": "git", "url": "git+https://github.com/<owner>/synapse-structures.git", "directory": "packages/<name>" }`), `homepage` and `bugs` to both `packages/*/package.json`. npm provenance rejects a package whose `repository.url` does not match the repository that built it; the release workflow fails fast if it is missing.
+- [ ] TODO: restore TypeDoc source links once the remote exists. Replace `disableSources` in `typedoc.json` with `"sourceLinkTemplate": "https://github.com/<owner>/synapse-structures/blob/{gitRevision}/{path}#L{line}"` (and re-enable `disableGit` only if needed).
+- [ ] On npmjs.com, configure a trusted publisher for each package (`@synapse-engineering/structures` and `@synapse-engineering/structures-angular`): owner and repository, workflow file `release.yml`, no environment.
+- [ ] For the very first release (no tags yet), start the workflow with `first-release` ticked: it publishes both packages at 0.1.0. If npm only lets you configure a trusted publisher for an existing package, publish 0.1.0 once by hand, then tag `structures@0.1.0` and `structures-angular@0.1.0` on that commit and use the normal workflow from then on.
 
 ## License
 
