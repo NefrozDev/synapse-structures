@@ -1,6 +1,6 @@
 {
   "name": "@synapse-engineering/structures-angular",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Angular signals layer for @synapse-engineering/structures",
   "license": "MIT",
   "author": "Steven De Moor (Synapse Engineering)",
