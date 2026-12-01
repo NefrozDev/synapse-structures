@@ -86,6 +86,30 @@ describe('Graph', () => {
       g.addVertex('Z');
       expect(() => traversal.next()).toThrow(ConcurrentModificationError);
     });
+
+    // The traversal reads the adjacency of the vertex it just yielded: resuming it after that
+    // vertex was removed would crash with a TypeError instead of failing fast.
+    it.each(['dfs', 'bfs'] as const)(
+      'throws ConcurrentModificationError, not TypeError, when %s yields a vertex that is then removed',
+      (method) => {
+        const g = fixture();
+        expect(() => {
+          for (const v of g[method]('A')) g.removeVertex(v);
+        }).toThrow(ConcurrentModificationError);
+        expect(g.vertexCount).toBe(4);
+      },
+    );
+
+    it.each(['dfs', 'bfs'] as const)(
+      'throws ConcurrentModificationError when the graph is cleared mid-%s',
+      (method) => {
+        const g = fixture();
+        const traversal = g[method]('A');
+        expect(traversal.next().value).toBe('A');
+        g.clear();
+        expect(() => traversal.next()).toThrow(ConcurrentModificationError);
+      },
+    );
   });
 
   describe('vertices', () => {

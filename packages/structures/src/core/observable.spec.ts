@@ -29,6 +29,10 @@ class Counter extends Observable {
   iterate(): Generator<number> {
     return this.guard(this.items);
   }
+
+  guardOver<T>(source: Iterable<T>): Generator<T> {
+    return this.guard(source);
+  }
 }
 
 function fakeProbe(): Probe & { counts: Partial<Record<ProbeEvent, number>> } {
@@ -264,6 +268,88 @@ describe('Observable', () => {
       const it = c.iterate();
       c.add(2);
       expect(() => it.next()).toThrow(ConcurrentModificationError);
+    });
+
+    describe('source lifecycle', () => {
+      // A spy source: records how far it was resumed and whether it was closed.
+      function spySource(): {
+        source: Generator<number>;
+        resumed: number[];
+        closed: () => boolean;
+      } {
+        const resumed: number[] = [];
+        let finished = false;
+        function* source(): Generator<number> {
+          try {
+            for (let i = 1; i <= 3; i++) {
+              resumed.push(i);
+              yield i;
+            }
+          } finally {
+            finished = true;
+          }
+        }
+        return { source: source(), resumed, closed: () => finished };
+      }
+
+      it('does not resume the source after a mutation', () => {
+        const c = new Counter();
+        const spy = spySource();
+        const it = c.guardOver(spy.source);
+        expect(it.next().value).toBe(1);
+        c.touch();
+        expect(() => it.next()).toThrow(ConcurrentModificationError);
+        expect(spy.resumed).toEqual([1]);
+      });
+
+      it('does not start the source when mutated before the first next()', () => {
+        const c = new Counter();
+        const spy = spySource();
+        const it = c.guardOver(spy.source);
+        c.touch();
+        expect(() => it.next()).toThrow(ConcurrentModificationError);
+        expect(spy.resumed).toEqual([]);
+      });
+
+      it('closes the source when the consumer breaks early', () => {
+        const c = new Counter();
+        const spy = spySource();
+        for (const item of c.guardOver(spy.source)) {
+          expect(item).toBe(1);
+          break;
+        }
+        expect(spy.resumed).toEqual([1]);
+        expect(spy.closed()).toBe(true);
+      });
+
+      it('closes the source when it throws ConcurrentModificationError', () => {
+        const c = new Counter();
+        const spy = spySource();
+        const it = c.guardOver(spy.source);
+        it.next();
+        c.touch();
+        expect(() => it.next()).toThrow(ConcurrentModificationError);
+        expect(spy.closed()).toBe(true);
+      });
+
+      it('propagates an error thrown by the source', () => {
+        const c = new Counter();
+        const boom = new Error('boom');
+        function* failing(): Generator<number> {
+          yield 1;
+          throw boom;
+        }
+        const it = c.guardOver(failing());
+        expect(it.next().value).toBe(1);
+        expect(() => it.next()).toThrow(boom);
+      });
+
+      it('yields every item of a source then completes', () => {
+        const c = new Counter();
+        const spy = spySource();
+        expect([...c.guardOver(spy.source)]).toEqual([1, 2, 3]);
+        expect(spy.closed()).toBe(true);
+      });
     });
   });
 });

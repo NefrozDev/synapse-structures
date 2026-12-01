@@ -65,11 +65,25 @@ export abstract class Observable {
   }
 
   private *guarded<T>(source: Iterable<T>, expected: number): Generator<T> {
-    for (const item of source) {
-      if (this.modCount !== expected) throw new ConcurrentModificationError();
-      yield item;
+    // Manual iteration instead of for...of: the check must run BEFORE the source resumes,
+    // because a resumed source may read state the mutation invalidated (e.g. the adjacency of
+    // a vertex that was just removed). Checking before the final next() also catches a
+    // mutation made while the last item was suspended at its yield.
+    const iterator = source[Symbol.iterator]();
+    let exhausted = false;
+    try {
+      for (;;) {
+        if (this.modCount !== expected) throw new ConcurrentModificationError();
+        const step = iterator.next();
+        if (step.done) {
+          exhausted = true;
+          return;
+        }
+        yield step.value;
+      }
+    } finally {
+      // Early exit (break, ConcurrentModificationError): let the source run its cleanup.
+      if (!exhausted) iterator.return?.();
     }
-    // Catches a mutation made while the last item was suspended at its yield.
-    if (this.modCount !== expected) throw new ConcurrentModificationError();
   }
 }
