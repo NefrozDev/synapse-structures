@@ -1,4 +1,4 @@
-import type { Comparator } from '../core/compare';
+import type { ComparatorArgs } from '../core/compare';
 import { BinaryTreeBase } from './binary-tree-base';
 import { treeHeight } from './traversals';
 import type { TreeNode } from './tree-node';
@@ -12,18 +12,23 @@ export class BinarySearchTree<T> extends BinaryTreeBase<T, TreeNode<T>> {
   /**
    * Creates an empty tree.
    *
-   * @param compare - Total order on elements. Defaults to `defaultCompare` (numbers and strings only).
+   * @param compare - Total order on elements. Optional only for number and string elements, which `defaultCompare` orders.
    */
-  constructor(compare?: Comparator<T>) {
-    super(compare);
+  constructor(...compare: ComparatorArgs<T>) {
+    super(compare[0]);
   }
 
-  /** Builds a tree by adding `source` in order. No notification. */
+  /**
+   * Builds a tree by adding `source` in order. No notification.
+   *
+   * @param source - Elements to add; duplicates per the comparator are skipped.
+   * @param compare - As in the constructor.
+   */
   static from<T>(
     source: Iterable<T>,
-    compare?: Comparator<T>,
+    ...compare: ComparatorArgs<T>
   ): BinarySearchTree<T> {
-    const tree = new BinarySearchTree<T>(compare);
+    const tree = new BinarySearchTree<T>(...compare);
     for (const value of source) tree.insert(value);
     return tree;
   }

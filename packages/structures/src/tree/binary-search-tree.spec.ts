@@ -1,5 +1,6 @@
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
+import type { Comparator } from '../core/compare';
 import { ConcurrentModificationError } from '../core/errors';
 import { attachProbe } from '../core/probe';
 import { BinarySearchTree } from './binary-search-tree';
@@ -261,6 +262,43 @@ describe('BinarySearchTree', () => {
           },
         ),
       );
+    });
+  });
+
+  describe('types', () => {
+    type Item = { id: number };
+
+    it('makes the comparator optional only for numbers and strings', () => {
+      expectTypeOf(
+        BinarySearchTree<number>,
+      ).constructorParameters.toEqualTypeOf<
+        [compare?: Comparator<number> | undefined]
+      >();
+      expectTypeOf(
+        BinarySearchTree<string>,
+      ).constructorParameters.toEqualTypeOf<
+        [compare?: Comparator<string> | undefined]
+      >();
+      expectTypeOf(BinarySearchTree<Item>).constructorParameters.toEqualTypeOf<
+        [compare: Comparator<Item>]
+      >();
+      expectTypeOf(BinarySearchTree.from([1])).toEqualTypeOf<
+        BinarySearchTree<number>
+      >();
+
+      // @ts-expect-error objects have no natural order: a comparator is required
+      expect(new BinarySearchTree<Item>().size).toBe(0);
+      // @ts-expect-error same for from()
+      expect(BinarySearchTree.from([{ id: 1 }]).size).toBe(1);
+    });
+
+    it('infers the element type from the source before checking the comparator', () => {
+      const tree = BinarySearchTree.from(
+        [{ id: 2 }, { id: 1 }, { id: 2 }],
+        (a, b) => a.id - b.id,
+      );
+      expectTypeOf(tree).toEqualTypeOf<BinarySearchTree<Item>>();
+      expect(tree.toArray()).toEqual([{ id: 1 }, { id: 2 }]);
     });
   });
 });

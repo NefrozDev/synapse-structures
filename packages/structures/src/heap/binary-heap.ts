@@ -1,25 +1,38 @@
 import type { Collection } from '../core/collection';
-import { defaultCompare, type Comparator } from '../core/compare';
+import {
+  defaultCompare,
+  type Comparator,
+  type ComparatorArgs,
+} from '../core/compare';
 import { Observable } from '../core/observable';
 
 /** Array-backed min-heap (the smallest element according to `compare` is on top). */
 export class BinaryHeap<T> extends Observable implements Collection<T> {
   private items: T[] = [];
+  private readonly compare: Comparator<T>;
 
   /**
    * Creates an empty min-heap.
    *
-   * @param compare - Orders elements; the smallest one is on top. Defaults to `defaultCompare` (numbers and strings only).
+   * @param compare - Orders elements; the smallest one is on top. Optional only for number and string elements, which `defaultCompare` orders.
    */
-  constructor(
-    private readonly compare: Comparator<T> = defaultCompare as Comparator<T>,
-  ) {
+  constructor(...compare: ComparatorArgs<T>) {
     super();
+    // ComparatorArgs only lets the comparator be omitted when T is a number or string type.
+    this.compare = compare[0] ?? (defaultCompare as Comparator<T>);
   }
 
-  /** Builds a heap in O(n) using bottom-up heapify. */
-  static from<T>(source: Iterable<T>, compare?: Comparator<T>): BinaryHeap<T> {
-    const heap = new BinaryHeap<T>(compare);
+  /**
+   * Builds a heap in O(n) using bottom-up heapify.
+   *
+   * @param source - Elements to add.
+   * @param compare - As in the constructor.
+   */
+  static from<T>(
+    source: Iterable<T>,
+    ...compare: ComparatorArgs<T>
+  ): BinaryHeap<T> {
+    const heap = new BinaryHeap<T>(...compare);
     heap.items = [...source];
     for (let i = (heap.items.length >> 1) - 1; i >= 0; i--)
       heap.siftDown(heap.items, i);

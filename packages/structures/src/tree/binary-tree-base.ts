@@ -27,13 +27,16 @@ export abstract class BinaryTreeBase<T, N extends ValueNode<T, N>>
   /** Number of elements. */
   protected count = 0;
 
+  /** Total order on elements. */
+  protected readonly compare: Comparator<T>;
+
   /**
-   * @param compare - Total order on elements. Defaults to `defaultCompare` (numbers and strings only).
+   * @param compare - Total order on elements. `undefined` selects `defaultCompare`: subclasses
+   * take `ComparatorArgs`, which only allows that for number and string elements.
    */
-  protected constructor(
-    protected readonly compare: Comparator<T> = defaultCompare as Comparator<T>,
-  ) {
+  protected constructor(compare: Comparator<T> | undefined) {
     super();
+    this.compare = compare ?? (defaultCompare as Comparator<T>);
   }
 
   /**

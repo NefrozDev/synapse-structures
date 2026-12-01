@@ -1,5 +1,6 @@
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
+import type { Comparator } from '../core/compare';
 import { ConcurrentModificationError } from '../core/errors';
 import { attachProbe } from '../core/probe';
 import { BinaryHeap } from './binary-heap';
@@ -136,5 +137,39 @@ describe('BinaryHeap', () => {
     const heap = BinaryHeap.from([3, 2, 1], compare);
     expect(compare).toHaveBeenCalled();
     expect(heap.peek()).toBe(1);
+  });
+
+  describe('types', () => {
+    type Item = { id: number };
+
+    it('makes the comparator optional only for numbers and strings', () => {
+      expectTypeOf(BinaryHeap<number>).constructorParameters.toEqualTypeOf<
+        [compare?: Comparator<number> | undefined]
+      >();
+      expectTypeOf(BinaryHeap<'a' | 'b'>).constructorParameters.toEqualTypeOf<
+        [compare?: Comparator<'a' | 'b'> | undefined]
+      >();
+      expectTypeOf(BinaryHeap<Item>).constructorParameters.toEqualTypeOf<
+        [compare: Comparator<Item>]
+      >();
+      expectTypeOf(BinaryHeap.from([1])).toEqualTypeOf<BinaryHeap<number>>();
+      expectTypeOf(BinaryHeap.from(['a'])).toEqualTypeOf<BinaryHeap<string>>();
+
+      // @ts-expect-error objects have no natural order: a comparator is required
+      expect(new BinaryHeap<Item>().size).toBe(0);
+      // @ts-expect-error same for from()
+      expect(BinaryHeap.from([{ id: 1 }]).size).toBe(1);
+      // @ts-expect-error undefined has no natural order either
+      expect(new BinaryHeap<number | undefined>().size).toBe(0);
+    });
+
+    it('infers the element type from the source before checking the comparator', () => {
+      const heap = BinaryHeap.from(
+        [{ id: 2 }, { id: 1 }],
+        (a, b) => a.id - b.id,
+      );
+      expectTypeOf(heap).toEqualTypeOf<BinaryHeap<Item>>();
+      expect(heap.peek()).toEqual({ id: 1 });
+    });
   });
 });

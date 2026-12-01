@@ -1,5 +1,6 @@
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
+import type { Comparator } from '../core/compare';
 import { ConcurrentModificationError } from '../core/errors';
 import { attachProbe } from '../core/probe';
 import { BinaryHeap } from './binary-heap';
@@ -95,5 +96,41 @@ describe('PriorityQueue', () => {
     attachProbe(q, { count });
     q.dequeue();
     expect(count).toHaveBeenCalledWith('compare');
+  });
+
+  describe('types', () => {
+    type Task = { name: string; priority: number };
+
+    it('makes the comparator optional only for numbers and strings', () => {
+      expectTypeOf(PriorityQueue<number>).constructorParameters.toEqualTypeOf<
+        [compare?: Comparator<number> | undefined]
+      >();
+      expectTypeOf(PriorityQueue<string>).constructorParameters.toEqualTypeOf<
+        [compare?: Comparator<string> | undefined]
+      >();
+      expectTypeOf(PriorityQueue<Task>).constructorParameters.toEqualTypeOf<
+        [compare: Comparator<Task>]
+      >();
+      expectTypeOf(PriorityQueue.from([1])).toEqualTypeOf<
+        PriorityQueue<number>
+      >();
+
+      // @ts-expect-error objects have no natural order: a comparator is required
+      expect(new PriorityQueue<Task>().size).toBe(0);
+      // @ts-expect-error same for from()
+      expect(PriorityQueue.from([{ name: 'a', priority: 1 }]).size).toBe(1);
+    });
+
+    it('infers the element type from the source before checking the comparator', () => {
+      const q = PriorityQueue.from(
+        [
+          { name: 'later', priority: 2 },
+          { name: 'now', priority: 1 },
+        ],
+        (a, b) => a.priority - b.priority,
+      );
+      expectTypeOf(q).toEqualTypeOf<PriorityQueue<Task>>();
+      expect(q.dequeue()?.name).toBe('now');
+    });
   });
 });

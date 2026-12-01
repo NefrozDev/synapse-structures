@@ -52,7 +52,7 @@ Every structure follows the same rules, so you learn them once.
 - **Change notification.** `subscribe(listener)` returns an idempotent unsubscribe function. A listener runs once after each public call that actually changes state. No-ops and reads never notify (the one exception is `LRUCache#get`, which reorders the cache).
 - **Fail-fast iteration.** Iterators and traversals are generators. If the structure changed after you created the generator, its next `next()` throws `ConcurrentModificationError`. Breaking out of a loop early is always fine.
 - **Equality.** Keys, vertices and `remove(value)` use `Map` semantics (SameValueZero): objects compare by reference and `NaN` equals `NaN`. Sorted structures use your comparator instead.
-- **Comparators** are `(a, b) => number`. Without one, the natural `<` / `>` order is used, which is only meaningful for numbers and strings: pass a comparator for anything else.
+- **Comparators** are `(a, b) => number`. They are optional only when the elements are numbers or strings, which are then ordered by `<` and `>`. For any other element type the compiler requires one (see `ComparatorArgs`), so `new AVLTree<{ id: number }>()` does not compile.
 
 ```ts
 import {

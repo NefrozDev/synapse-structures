@@ -1,5 +1,6 @@
 import fc from 'fast-check';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
+import type { Comparator } from '../core/compare';
 import { ConcurrentModificationError } from '../core/errors';
 import { attachProbe } from '../core/probe';
 import { AVLTree } from './avl-tree';
@@ -294,6 +295,37 @@ describe('AVLTree', () => {
           },
         ),
       );
+    });
+  });
+
+  describe('types', () => {
+    type Item = { id: number };
+
+    it('makes the comparator optional only for numbers and strings', () => {
+      expectTypeOf(AVLTree<number>).constructorParameters.toEqualTypeOf<
+        [compare?: Comparator<number> | undefined]
+      >();
+      expectTypeOf(AVLTree<string>).constructorParameters.toEqualTypeOf<
+        [compare?: Comparator<string> | undefined]
+      >();
+      expectTypeOf(AVLTree<Item>).constructorParameters.toEqualTypeOf<
+        [compare: Comparator<Item>]
+      >();
+      expectTypeOf(AVLTree.from([1])).toEqualTypeOf<AVLTree<number>>();
+
+      // @ts-expect-error objects have no natural order: a comparator is required
+      expect(new AVLTree<Item>().size).toBe(0);
+      // @ts-expect-error same for from()
+      expect(AVLTree.from([{ id: 1 }]).size).toBe(1);
+    });
+
+    it('infers the element type from the source before checking the comparator', () => {
+      const tree = AVLTree.from(
+        [{ id: 2 }, { id: 1 }, { id: 2 }],
+        (a, b) => a.id - b.id,
+      );
+      expectTypeOf(tree).toEqualTypeOf<AVLTree<Item>>();
+      expect(tree.toArray()).toEqual([{ id: 1 }, { id: 2 }]);
     });
   });
 });

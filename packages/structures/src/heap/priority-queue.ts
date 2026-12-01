@@ -1,5 +1,5 @@
 import type { Collection } from '../core/collection';
-import type { Comparator } from '../core/compare';
+import type { ComparatorArgs } from '../core/compare';
 import { Observable } from '../core/observable';
 import { attachProbe } from '../core/probe';
 import { BinaryHeap } from './binary-heap';
@@ -11,20 +11,25 @@ export class PriorityQueue<T> extends Observable implements Collection<T> {
   /**
    * Creates an empty min-priority queue.
    *
-   * @param compare - Orders elements; the smallest one has the highest priority. Defaults to `defaultCompare` (numbers and strings only).
+   * @param compare - Orders elements; the smallest one has the highest priority. Optional only for number and string elements, which `defaultCompare` orders.
    */
-  constructor(compare?: Comparator<T>) {
+  constructor(...compare: ComparatorArgs<T>) {
     super();
-    this.items = new BinaryHeap<T>(compare);
+    this.items = new BinaryHeap<T>(...compare);
   }
 
-  /** Builds a queue from `source` in O(n). No notification. */
+  /**
+   * Builds a queue from `source` in O(n). No notification.
+   *
+   * @param source - Elements to add.
+   * @param compare - As in the constructor.
+   */
   static from<T>(
     source: Iterable<T>,
-    compare?: Comparator<T>,
+    ...compare: ComparatorArgs<T>
   ): PriorityQueue<T> {
-    const queue = new PriorityQueue<T>(compare);
-    queue.items = BinaryHeap.from(source, compare);
+    const queue = new PriorityQueue<T>(...compare);
+    queue.items = BinaryHeap.from(source, ...compare);
     return queue;
   }
 

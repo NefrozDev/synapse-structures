@@ -1,4 +1,4 @@
-import type { Comparator } from '../core/compare';
+import type { ComparatorArgs } from '../core/compare';
 import { checkAvlInvariants } from './avl-invariants';
 import { BinaryTreeBase } from './binary-tree-base';
 import type { BinaryLinks } from './tree-node';
@@ -24,15 +24,23 @@ export class AVLTree<T> extends BinaryTreeBase<T, AVLNode<T>> {
   /**
    * Creates an empty tree.
    *
-   * @param compare - Total order on elements. Defaults to `defaultCompare` (numbers and strings only).
+   * @param compare - Total order on elements. Optional only for number and string elements, which `defaultCompare` orders.
    */
-  constructor(compare?: Comparator<T>) {
-    super(compare);
+  constructor(...compare: ComparatorArgs<T>) {
+    super(compare[0]);
   }
 
-  /** Builds a tree by adding `source` in order. No notification. */
-  static from<T>(source: Iterable<T>, compare?: Comparator<T>): AVLTree<T> {
-    const tree = new AVLTree<T>(compare);
+  /**
+   * Builds a tree by adding `source` in order. No notification.
+   *
+   * @param source - Elements to add; duplicates per the comparator are skipped.
+   * @param compare - As in the constructor.
+   */
+  static from<T>(
+    source: Iterable<T>,
+    ...compare: ComparatorArgs<T>
+  ): AVLTree<T> {
+    const tree = new AVLTree<T>(...compare);
     for (const value of source) tree.add(value);
     return tree;
   }
