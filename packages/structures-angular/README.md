@@ -1,5 +1,9 @@
 # @synapse-engineering/structures-angular
 
+[![npm version](https://img.shields.io/npm/v/@synapse-engineering/structures-angular)](https://www.npmjs.com/package/@synapse-engineering/structures-angular)
+[![CI status](https://github.com/NefrozDev/synapse-structures/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NefrozDev/synapse-structures/actions/workflows/ci.yml)
+[![API reference](https://img.shields.io/badge/docs-TypeDoc-blue)](https://nefrozdev.github.io/synapse-structures/)
+
 Angular signals for [`@synapse-engineering/structures`](../structures/README.md): wrap any structure with `reactive()` and read it from components through signals.
 
 > **Angular 22 only.** The peer dependency is `@angular/core ^22.0.0`. Older Angular versions are not supported and will not be. The layer is standalone and zoneless-compatible: no `NgModule`, no decorators, no DI tokens, it only uses the signal primitives.

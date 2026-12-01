@@ -1,5 +1,9 @@
 # @synapse-engineering/structures
 
+[![npm version](https://img.shields.io/npm/v/@synapse-engineering/structures)](https://www.npmjs.com/package/@synapse-engineering/structures)
+[![CI status](https://github.com/NefrozDev/synapse-structures/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NefrozDev/synapse-structures/actions/workflows/ci.yml)
+[![API reference](https://img.shields.io/badge/docs-TypeDoc-blue)](https://nefrozdev.github.io/synapse-structures/)
+
 Data structures and graph algorithms for TypeScript, with **zero runtime dependencies**.
 
 - Stack, queue, deque, linked lists, heap, priority queue, BST, AVL tree, trie, segment tree, Fenwick tree, union-find, LRU cache and a graph with DFS, BFS, Dijkstra and more.

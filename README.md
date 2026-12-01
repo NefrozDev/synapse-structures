@@ -1,5 +1,11 @@
 # Synapse Structures
 
+[![CI status](https://github.com/NefrozDev/synapse-structures/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NefrozDev/synapse-structures/actions/workflows/ci.yml)
+[![npm version of @synapse-engineering/structures](https://img.shields.io/npm/v/@synapse-engineering/structures?label=structures)](https://www.npmjs.com/package/@synapse-engineering/structures)
+[![npm version of @synapse-engineering/structures-angular](https://img.shields.io/npm/v/@synapse-engineering/structures-angular?label=structures-angular)](https://www.npmjs.com/package/@synapse-engineering/structures-angular)
+[![API reference](https://img.shields.io/badge/docs-TypeDoc-blue)](https://nefrozdev.github.io/synapse-structures/)
+[![MIT license](https://img.shields.io/github/license/NefrozDev/synapse-structures)](LICENSE)
+
 Data structures and graph algorithms for TypeScript, plus an Angular signals layer.
 
 | Package                                                                  | Description                                                             |
