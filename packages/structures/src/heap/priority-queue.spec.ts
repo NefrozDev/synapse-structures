@@ -10,7 +10,9 @@ describe('PriorityQueue', () => {
     const q = new PriorityQueue<number>();
     [5, 1, 4, 2].forEach((v) => q.enqueue(v));
     expect(q.peek()).toBe(1);
-    expect([q.dequeue(), q.dequeue(), q.dequeue(), q.dequeue()]).toEqual([1, 2, 4, 5]);
+    expect([q.dequeue(), q.dequeue(), q.dequeue(), q.dequeue()]).toEqual([
+      1, 2, 4, 5,
+    ]);
     expect(q.size).toBe(0);
   });
 

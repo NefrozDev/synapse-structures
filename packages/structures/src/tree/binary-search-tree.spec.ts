@@ -172,7 +172,12 @@ describe('BinarySearchTree', () => {
       expect(counts.filter((e) => e === 'visit')).toHaveLength(3);
     });
     it('throw ConcurrentModificationError on the next() after a mutation', () => {
-      for (const kind of ['preOrder', 'inOrder', 'postOrder', 'levelOrder'] as const) {
+      for (const kind of [
+        'preOrder',
+        'inOrder',
+        'postOrder',
+        'levelOrder',
+      ] as const) {
         const tree = build(FIXED);
         const gen = tree[kind]();
         gen.next();
@@ -241,14 +246,20 @@ describe('BinarySearchTree', () => {
     });
     it('deleting a random subset leaves the sorted remainder', () => {
       fc.assert(
-        fc.property(fc.array(fc.integer()), fc.array(fc.integer()), (values, removals) => {
-          const tree = build(values);
-          for (const r of removals) tree.delete(r);
-          const gone = new Set(removals);
-          const expected = [...new Set(values)].filter((v) => !gone.has(v)).sort((a, b) => a - b);
-          expect([...tree]).toEqual(expected);
-          expect(tree.size).toBe(expected.length);
-        }),
+        fc.property(
+          fc.array(fc.integer()),
+          fc.array(fc.integer()),
+          (values, removals) => {
+            const tree = build(values);
+            for (const r of removals) tree.delete(r);
+            const gone = new Set(removals);
+            const expected = [...new Set(values)]
+              .filter((v) => !gone.has(v))
+              .sort((a, b) => a - b);
+            expect([...tree]).toEqual(expected);
+            expect(tree.size).toBe(expected.length);
+          },
+        ),
       );
     });
   });

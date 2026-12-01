@@ -6,7 +6,10 @@ import { inOrderNodes, postOrderNodes } from './traversals';
 const heightOf = <T>(node: AVLNode<T> | undefined): number => node?.height ?? 0;
 
 /** Throws if balance factors, stored heights or BST ordering are wrong. Iterative like the tree. */
-export function checkAvlInvariants<T>(root: AVLNode<T> | undefined, compare: Comparator<T>): void {
+export function checkAvlInvariants<T>(
+  root: AVLNode<T> | undefined,
+  compare: Comparator<T>,
+): void {
   // Post-order guarantees children are checked before their parent.
   for (const node of postOrderNodes(root)) {
     const left = heightOf(node.left);
@@ -15,13 +18,17 @@ export function checkAvlInvariants<T>(root: AVLNode<T> | undefined, compare: Com
       throw new Error(`Stale height ${node.height} at ${String(node.value)}`);
     }
     if (Math.abs(left - right) > 1) {
-      throw new Error(`Unbalanced node ${String(node.value)}: balance factor ${left - right}`);
+      throw new Error(
+        `Unbalanced node ${String(node.value)}: balance factor ${left - right}`,
+      );
     }
   }
   let previous: AVLNode<T> | undefined;
   for (const node of inOrderNodes(root)) {
     if (previous && compare(previous.value, node.value) >= 0) {
-      throw new Error(`Ordering violated between ${String(previous.value)} and ${String(node.value)}`);
+      throw new Error(
+        `Ordering violated between ${String(previous.value)} and ${String(node.value)}`,
+      );
     }
     previous = node;
   }

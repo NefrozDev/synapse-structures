@@ -24,7 +24,9 @@ describe('BinaryHeap', () => {
   it('property: from() heapify then pop yields sorted order', () => {
     fc.assert(
       fc.property(fc.array(fc.integer()), (values) => {
-        expect(drain(BinaryHeap.from(values))).toEqual([...values].sort((a, b) => a - b));
+        expect(drain(BinaryHeap.from(values))).toEqual(
+          [...values].sort((a, b) => a - b),
+        );
       }),
     );
   });
@@ -44,7 +46,11 @@ describe('BinaryHeap', () => {
   });
 
   it('works with strings via the default comparator', () => {
-    expect(drain(BinaryHeap.from(['pear', 'apple', 'fig']))).toEqual(['apple', 'fig', 'pear']);
+    expect(drain(BinaryHeap.from(['pear', 'apple', 'fig']))).toEqual([
+      'apple',
+      'fig',
+      'pear',
+    ]);
   });
 
   it('pop and peek on empty return undefined without notifying', () => {

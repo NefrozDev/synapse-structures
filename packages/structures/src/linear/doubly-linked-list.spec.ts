@@ -24,14 +24,17 @@ describe('DoublyLinkedList', () => {
     expect([...l.reversed()]).toEqual([6, 5, 4, 3, 2, 1]);
   });
 
-  it.each([-1, 4, 1.5])('insertAt(%s) throws RangeError without notifying', (i) => {
-    const l = DoublyLinkedList.from([1, 2, 3]);
-    const listener = vi.fn();
-    l.subscribe(listener);
-    expect(() => l.insertAt(i, 9)).toThrow(RangeError);
-    expect(listener).not.toHaveBeenCalled();
-    expect(l.toArray()).toEqual([1, 2, 3]);
-  });
+  it.each([-1, 4, 1.5])(
+    'insertAt(%s) throws RangeError without notifying',
+    (i) => {
+      const l = DoublyLinkedList.from([1, 2, 3]);
+      const listener = vi.fn();
+      l.subscribe(listener);
+      expect(() => l.insertAt(i, 9)).toThrow(RangeError);
+      expect(listener).not.toHaveBeenCalled();
+      expect(l.toArray()).toEqual([1, 2, 3]);
+    },
+  );
 
   it('removeAt works at head, middle, tail and keeps both directions consistent', () => {
     const l = DoublyLinkedList.from([1, 2, 3, 4, 5]);

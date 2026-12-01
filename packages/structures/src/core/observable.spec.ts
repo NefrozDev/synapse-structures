@@ -18,7 +18,11 @@ class Counter extends Observable {
     return this.modCount;
   }
 
-  compareWith(a: number, b: number, fn = (x: number, y: number) => x - y): number {
+  compareWith(
+    a: number,
+    b: number,
+    fn = (x: number, y: number) => x - y,
+  ): number {
     return this.cmp(fn, a, b);
   }
 

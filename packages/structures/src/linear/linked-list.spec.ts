@@ -30,14 +30,17 @@ describe('LinkedList', () => {
     expect(l.toArray()).toEqual([1]);
   });
 
-  it.each([-1, 4, 1.5, NaN])('insertAt(%s) throws RangeError, without notifying or changing state', (i) => {
-    const l = LinkedList.from([1, 2, 3]);
-    const listener = vi.fn();
-    l.subscribe(listener);
-    expect(() => l.insertAt(i, 9)).toThrow(RangeError);
-    expect(listener).not.toHaveBeenCalled();
-    expect(l.toArray()).toEqual([1, 2, 3]);
-  });
+  it.each([-1, 4, 1.5, NaN])(
+    'insertAt(%s) throws RangeError, without notifying or changing state',
+    (i) => {
+      const l = LinkedList.from([1, 2, 3]);
+      const listener = vi.fn();
+      l.subscribe(listener);
+      expect(() => l.insertAt(i, 9)).toThrow(RangeError);
+      expect(listener).not.toHaveBeenCalled();
+      expect(l.toArray()).toEqual([1, 2, 3]);
+    },
+  );
 
   it('removeAt removes head, middle and tail and returns the value', () => {
     const l = LinkedList.from([1, 2, 3, 4]);

@@ -3,7 +3,9 @@ import type { BinaryLinks } from './tree-node';
 // All helpers are iterative (explicit stack/queue) so degenerate trees cannot overflow the call stack.
 // They yield nodes, so callers can map to `value` and reuse them for any node shape.
 
-export function* preOrderNodes<N extends BinaryLinks<N>>(root: N | undefined): Generator<N> {
+export function* preOrderNodes<N extends BinaryLinks<N>>(
+  root: N | undefined,
+): Generator<N> {
   const stack: N[] = [];
   if (root) stack.push(root);
   while (stack.length > 0) {
@@ -14,7 +16,9 @@ export function* preOrderNodes<N extends BinaryLinks<N>>(root: N | undefined): G
   }
 }
 
-export function* inOrderNodes<N extends BinaryLinks<N>>(root: N | undefined): Generator<N> {
+export function* inOrderNodes<N extends BinaryLinks<N>>(
+  root: N | undefined,
+): Generator<N> {
   const stack: N[] = [];
   let current = root;
   while (current || stack.length > 0) {
@@ -28,7 +32,9 @@ export function* inOrderNodes<N extends BinaryLinks<N>>(root: N | undefined): Ge
   }
 }
 
-export function* postOrderNodes<N extends BinaryLinks<N>>(root: N | undefined): Generator<N> {
+export function* postOrderNodes<N extends BinaryLinks<N>>(
+  root: N | undefined,
+): Generator<N> {
   const stack: N[] = [];
   let current = root;
   let lastVisited: N | undefined;
@@ -48,7 +54,9 @@ export function* postOrderNodes<N extends BinaryLinks<N>>(root: N | undefined): 
   }
 }
 
-export function* levelOrderNodes<N extends BinaryLinks<N>>(root: N | undefined): Generator<N> {
+export function* levelOrderNodes<N extends BinaryLinks<N>>(
+  root: N | undefined,
+): Generator<N> {
   // Array + head index instead of shift(), which is O(n) per call.
   const queue: N[] = [];
   if (root) queue.push(root);
@@ -61,7 +69,9 @@ export function* levelOrderNodes<N extends BinaryLinks<N>>(root: N | undefined):
 }
 
 /** Number of nodes on the longest root-to-leaf path: 0 for an empty tree, 1 for a single node. */
-export function treeHeight<N extends BinaryLinks<N>>(root: N | undefined): number {
+export function treeHeight<N extends BinaryLinks<N>>(
+  root: N | undefined,
+): number {
   if (!root) return 0;
   let levels = 0;
   let level: N[] = [root];

@@ -107,7 +107,9 @@ describe('AVLTree', () => {
     });
     it('pre, post and level order visit every node exactly once', () => {
       for (const kind of ['preOrder', 'postOrder', 'levelOrder'] as const) {
-        expect([...tree[kind]()].sort(num)).toEqual([1, 3, 4, 6, 7, 8, 10, 13, 14]);
+        expect([...tree[kind]()].sort(num)).toEqual([
+          1, 3, 4, 6, 7, 8, 10, 13, 14,
+        ]);
       }
     });
     it('pre and level order start at the root; post order ends at the root', () => {
@@ -117,7 +119,12 @@ describe('AVLTree', () => {
     });
     it('traversals of an empty tree yield nothing', () => {
       const empty = new AVLTree<number>();
-      expect([...empty.preOrder(), ...empty.inOrder(), ...empty.postOrder(), ...empty.levelOrder()]).toEqual([]);
+      expect([
+        ...empty.preOrder(),
+        ...empty.inOrder(),
+        ...empty.postOrder(),
+        ...empty.levelOrder(),
+      ]).toEqual([]);
     });
   });
 
@@ -211,7 +218,12 @@ describe('AVLTree', () => {
 
   describe('generators and probe', () => {
     it('throw ConcurrentModificationError on the next() after a mutation', () => {
-      for (const kind of ['preOrder', 'inOrder', 'postOrder', 'levelOrder'] as const) {
+      for (const kind of [
+        'preOrder',
+        'inOrder',
+        'postOrder',
+        'levelOrder',
+      ] as const) {
         const tree = build(FIXED);
         const gen = tree[kind]();
         gen.next();
@@ -239,7 +251,10 @@ describe('AVLTree', () => {
 
   describe('properties', () => {
     it('random add/delete sequences keep AVL invariants and match a sorted-set model', () => {
-      const op = fc.record({ add: fc.boolean(), value: fc.integer({ min: -50, max: 50 }) });
+      const op = fc.record({
+        add: fc.boolean(),
+        value: fc.integer({ min: -50, max: 50 }),
+      });
       fc.assert(
         fc.property(fc.array(op, { maxLength: 300 }), (ops) => {
           const tree = new AVLTree<number>();
@@ -269,7 +284,10 @@ describe('AVLTree', () => {
             const sorted = [...new Set(values)].sort(num);
             const expectedFloor = [...sorted].reverse().find((v) => v <= q);
             const expectedCeiling = sorted.find((v) => v >= q);
-            for (const tree of [AVLTree.from(values), BinarySearchTree.from(values)]) {
+            for (const tree of [
+              AVLTree.from(values),
+              BinarySearchTree.from(values),
+            ]) {
               expect(tree.floor(q)).toBe(expectedFloor);
               expect(tree.ceiling(q)).toBe(expectedCeiling);
             }
