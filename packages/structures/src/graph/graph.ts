@@ -2,6 +2,8 @@ import type { Collection } from '../core/collection';
 import { sameValueZero } from '../core/equality';
 import { GraphError } from '../core/errors';
 import { Observable } from '../core/observable';
+import * as algorithms from './algorithms';
+import type { DijkstraResult } from './algorithms';
 
 export interface GraphOptions {
   /** Directed edges are one-way. Defaults to `false` (undirected). */
@@ -156,6 +158,50 @@ export class Graph<K, E = undefined>
     return this.guard(this.bfsVertices(start));
   }
 
+  /** True when the graph has a cycle; an undirected self-loop counts, a parent edge does not. */
+  hasCycle(): boolean {
+    return algorithms.hasCycle(this.view());
+  }
+
+  /**
+   * Kahn's algorithm; ties are resolved FIFO, seeded in vertex insertion order, so the result
+   * is deterministic. Throws `GraphError` when the graph is undirected or cyclic.
+   */
+  topologicalSort(): K[] {
+    return algorithms.topologicalSort(this.view());
+  }
+
+  /**
+   * Components ordered by first vertex insertion order, each in BFS order from that vertex.
+   * Directed graphs are weakly connected (edges treated as undirected).
+   */
+  connectedComponents(): K[][] {
+    return algorithms.connectedComponents(this.view());
+  }
+
+  /** Fewest-edges path (BFS); `undefined` when unreachable. Throws `GraphError` on unknown vertices. */
+  shortestPath(from: K, to: K): K[] | undefined {
+    return algorithms.shortestPath(this.view(), from, to);
+  }
+
+  /**
+   * Single-source shortest paths. `weight` maps edge data to a finite, non-negative number;
+   * it may be omitted only when edge data are numbers. Throws `GraphError` otherwise invalid.
+   */
+  dijkstra(
+    this: Graph<K, number>,
+    from: K,
+    weight?: (edge: number) => number,
+  ): DijkstraResult<K>;
+  dijkstra(from: K, weight: (edge: E) => number): DijkstraResult<K>;
+  dijkstra(from: K, weight?: (edge: never) => number): DijkstraResult<K> {
+    // Without a weight function the overloads guarantee E is a number.
+    const toWeight = (weight ?? ((edge: number) => edge)) as (
+      edge: E,
+    ) => number;
+    return algorithms.dijkstra(this.view(), from, toWeight);
+  }
+
   clear(): void {
     if (this.adjacency.size === 0) return;
     this.adjacency.clear();
@@ -170,6 +216,14 @@ export class Graph<K, E = undefined>
 
   [Symbol.iterator](): Iterator<K> {
     return this.vertices();
+  }
+
+  private view(): algorithms.GraphView<K, E> {
+    return {
+      adjacency: this.adjacency,
+      directed: this.directed,
+      probe: this.probe,
+    };
   }
 
   private requireVertex(k: K): Map<K, E> {

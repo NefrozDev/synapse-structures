@@ -21,3 +21,4 @@ export { LRUCache } from './sets/lru-cache';
 export type { LRUCacheOptions } from './sets/lru-cache';
 export { Graph } from './graph/graph';
 export type { GraphOptions } from './graph/graph';
+export type { DijkstraResult } from './graph/algorithms';
