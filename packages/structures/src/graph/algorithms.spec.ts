@@ -264,6 +264,20 @@ describe('graph algorithms', () => {
       }
     });
 
+    it('throws on a negative edge into an already-settled vertex', () => {
+      const g = new Graph<string, number>({ directed: true });
+      g.addEdge('A', 'B', 1);
+      g.addEdge('B', 'A', -1);
+      expect(() => g.dijkstra('A')).toThrow(GraphError);
+    });
+
+    it('pathTo is unaffected by mutating the returned maps', () => {
+      const result = weighted().dijkstra('A');
+      (result.previous as Map<string, string>).delete('B');
+      (result.distances as Map<string, number>).clear();
+      expect(result.pathTo('D')).toEqual(['A', 'C', 'B', 'D']);
+    });
+
     it('type: weight is optional only when E is a number', () => {
       const numeric = new Graph<string, number>();
       numeric.addVertex('a');
@@ -316,7 +330,28 @@ describe('graph algorithms', () => {
       g.connectedComponents();
       expect(counts.visit).toBe(4);
       g.shortestPath('A', 'D');
-      expect(counts.visit).toBeGreaterThan(4);
+      // A and B are dequeued; D is found while expanding B.
+      expect(counts.visit).toBe(6);
+    });
+
+    it('hasCycle counts one visit per vertex entered', () => {
+      const g = new Graph<string>();
+      g.addEdge('A', 'B');
+      g.addEdge('B', 'C');
+      const { counts, probe } = recorder();
+      attachProbe(g, probe);
+      expect(g.hasCycle()).toBe(false);
+      expect(counts.visit).toBe(3);
+    });
+
+    it('topologicalSort counts one visit per vertex', () => {
+      const g = new Graph<string>({ directed: true });
+      g.addEdge('A', 'B');
+      g.addEdge('B', 'C');
+      const { counts, probe } = recorder();
+      attachProbe(g, probe);
+      g.topologicalSort();
+      expect(counts.visit).toBe(3);
     });
   });
 });

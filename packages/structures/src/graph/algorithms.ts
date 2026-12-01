@@ -5,10 +5,13 @@ import { PriorityQueue } from '../heap/priority-queue';
 
 export interface DijkstraResult<K> {
   /** Distance from the source; unreachable vertices are absent. The source maps to `0`. */
-  readonly distances: Map<K, number>;
+  readonly distances: ReadonlyMap<K, number>;
   /** Predecessor on a shortest path; the source and unreachable vertices are absent. */
-  readonly previous: Map<K, K>;
-  /** Shortest path from the source to `to`, or `undefined` when unreachable. */
+  readonly previous: ReadonlyMap<K, K>;
+  /**
+   * Shortest path from the source to `to`, or `undefined` when unreachable. Computed from
+   * internal state, so it is unaffected by mutation of the returned maps.
+   */
   pathTo(to: K): K[] | undefined;
 }
 
@@ -211,7 +214,8 @@ function buildPath<K>(previous: ReadonlyMap<K, K>, from: K, to: K): K[] {
 
 /**
  * Dijkstra with a binary-heap queue and lazy deletion (stale entries are skipped when popped).
- * Throws `GraphError` for an unknown source and for negative or non-finite weights.
+ * Throws `GraphError` for an unknown source and for negative or non-finite weights; that
+ * check only covers edges reachable from `from`. `weight` must not mutate the graph.
  */
 export function dijkstra<K, E>(
   g: GraphView<K, E>,
@@ -245,9 +249,10 @@ export function dijkstra<K, E>(
       }
     }
   }
+  // The result exposes copies so callers cannot corrupt the maps pathTo relies on.
   return {
-    distances,
-    previous,
+    distances: new Map(distances),
+    previous: new Map(previous),
     pathTo: (to) =>
       distances.has(to) ? buildPath(previous, from, to) : undefined,
   };

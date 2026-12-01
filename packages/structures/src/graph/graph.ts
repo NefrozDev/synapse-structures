@@ -186,7 +186,9 @@ export class Graph<K, E = undefined>
 
   /**
    * Single-source shortest paths. `weight` maps edge data to a finite, non-negative number;
-   * it may be omitted only when edge data are numbers. Throws `GraphError` otherwise invalid.
+   * it may be omitted only when edge data are numbers, and must not mutate the graph. Throws
+   * `GraphError` for an unknown `from` or an invalid weight; invalid weights are only detected
+   * on edges reachable from `from`.
    */
   dijkstra(
     this: Graph<K, number>,
