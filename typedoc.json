@@ -32,6 +32,6 @@
     "@synapse-engineering/structures-angular"
   ],
   "disableGit": true,
-  "sourceLinkTemplate": "../../{path}#L{line}",
+  "disableSources": true,
   "treatWarningsAsErrors": true
 }

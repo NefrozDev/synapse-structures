@@ -49,8 +49,26 @@
     }
   },
   "release": {
+    "projects": ["structures", "structures-angular"],
+    "projectsRelationship": "independent",
     "version": {
-      "preVersionCommand": "npx nx run-many -t build"
+      "conventionalCommits": true,
+      "preVersionCommand": "npx nx run-many -t build -p structures structures-angular"
+    },
+    "changelog": {
+      "projectChangelogs": {
+        "createRelease": "github",
+        "file": "{projectRoot}/CHANGELOG.md"
+      },
+      "automaticFromRef": true
+    },
+    "git": {
+      "commit": true,
+      "tag": true,
+      "commitMessage": "chore(release): publish {projectName} {version}"
+    },
+    "releaseTag": {
+      "pattern": "{projectName}@{version}"
     }
   },
   "generators": {

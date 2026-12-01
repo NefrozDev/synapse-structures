@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Preview the release without publishing, tagging or pushing
+        type: boolean
+        default: true
+      first-release:
+        description: Publish the initial 0.1.0 of both packages (no git tags exist yet)
+        type: boolean
+        default: false
+
+# contents: write -> release commit, tags and GitHub releases
+# id-token: write -> OIDC token for npm trusted publishing and provenance
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: node scripts/check-release-metadata.mjs
+      - run: npm ci
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry-run }}
+          FIRST_RELEASE: ${{ inputs.first-release }}
+        run: |
+          args=(--yes)
+          if [ "$FIRST_RELEASE" = "true" ]; then args+=(0.1.0 --first-release); fi
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          npx nx release "${args[@]}"

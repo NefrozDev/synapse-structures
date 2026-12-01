@@ -22,4 +22,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx nx format:check --base=origin/main
-      - run: npx nx run-many -t lint test build typecheck
+      - run: npx nx run-many -t lint test build typecheck docs

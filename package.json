@@ -2,6 +2,9 @@
   "name": "@synapse-engineering/source",
   "version": "0.0.0",
   "license": "MIT",
+  "engines": {
+    "node": ">=22.22"
+  },
   "scripts": {},
   "private": true,
   "devDependencies": {
