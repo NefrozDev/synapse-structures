@@ -15,12 +15,14 @@ export class UnionFind<K> extends Observable implements Collection<K> {
   private readonly rank = new Map<K, number>();
   private sets_ = 0;
 
+  /** Builds a structure with one singleton set per key. No notification. */
   static from<K>(keys: Iterable<K>): UnionFind<K> {
     const uf = new UnionFind<K>();
     for (const key of keys) uf.add(key);
     return uf;
   }
 
+  /** Number of keys. */
   get size(): number {
     return this.parent.size;
   }
@@ -30,6 +32,7 @@ export class UnionFind<K> extends Observable implements Collection<K> {
     return this.sets_;
   }
 
+  /** Whether no key is stored. */
   isEmpty(): boolean {
     return this.parent.size === 0;
   }
@@ -65,6 +68,9 @@ export class UnionFind<K> extends Observable implements Collection<K> {
     return true;
   }
 
+  /**
+   * Whether `a` and `b` are both known and in the same set. Amortized O(α(n)); never inserts and never notifies.
+   */
   connected(a: K, b: K): boolean {
     return (
       this.parent.has(a) &&
@@ -73,6 +79,7 @@ export class UnionFind<K> extends Observable implements Collection<K> {
     );
   }
 
+  /** Removes every key. O(n). */
   clear(): void {
     if (this.parent.size === 0) return;
     this.parent.clear();
@@ -81,10 +88,14 @@ export class UnionFind<K> extends Observable implements Collection<K> {
     this.notify();
   }
 
+  /** Every key, in insertion order. O(n). */
   toArray(): K[] {
     return [...this];
   }
 
+  /**
+   * Iterates over the keys in insertion order. Throws {@link ConcurrentModificationError} if keys are added or sets merged meanwhile.
+   */
   [Symbol.iterator](): Iterator<K> {
     return this.guard(this.parent.keys());
   }

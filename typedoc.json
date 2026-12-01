@@ -1,0 +1,37 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "Synapse Structures",
+  "entryPoints": [
+    "packages/structures/src/index.ts",
+    "packages/structures/src/metrics/index.ts",
+    "packages/structures-angular/src/index.ts"
+  ],
+  "tsconfig": "typedoc.tsconfig.json",
+  "out": "dist/docs",
+  "readme": "none",
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "validation": {
+    "notExported": true,
+    "invalidLink": true,
+    "notDocumented": true
+  },
+  "requiredToBeDocumented": [
+    "Class",
+    "Interface",
+    "Function",
+    "Method",
+    "Constructor",
+    "Accessor",
+    "Property",
+    "TypeAlias",
+    "Variable"
+  ],
+  "packagesRequiringDocumentation": [
+    "@synapse-engineering/structures",
+    "@synapse-engineering/structures-angular"
+  ],
+  "disableGit": true,
+  "sourceLinkTemplate": "../../{path}#L{line}",
+  "treatWarningsAsErrors": true
+}

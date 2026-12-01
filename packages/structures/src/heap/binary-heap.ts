@@ -6,7 +6,14 @@ import { Observable } from '../core/observable';
 export class BinaryHeap<T> extends Observable implements Collection<T> {
   private items: T[] = [];
 
-  constructor(private readonly compare: Comparator<T> = defaultCompare as Comparator<T>) {
+  /**
+   * Creates an empty min-heap.
+   *
+   * @param compare - Orders elements; the smallest one is on top. Defaults to `defaultCompare` (numbers and strings only).
+   */
+  constructor(
+    private readonly compare: Comparator<T> = defaultCompare as Comparator<T>,
+  ) {
     super();
   }
 
@@ -14,24 +21,31 @@ export class BinaryHeap<T> extends Observable implements Collection<T> {
   static from<T>(source: Iterable<T>, compare?: Comparator<T>): BinaryHeap<T> {
     const heap = new BinaryHeap<T>(compare);
     heap.items = [...source];
-    for (let i = (heap.items.length >> 1) - 1; i >= 0; i--) heap.siftDown(heap.items, i);
+    for (let i = (heap.items.length >> 1) - 1; i >= 0; i--)
+      heap.siftDown(heap.items, i);
     return heap;
   }
 
+  /** Number of elements. */
   get size(): number {
     return this.items.length;
   }
 
+  /** Whether the heap is empty. */
   isEmpty(): boolean {
     return this.items.length === 0;
   }
 
+  /** Adds `value`. O(log n). */
   push(value: T): void {
     this.items.push(value);
     this.siftUp(this.items, this.items.length - 1);
     this.notify();
   }
 
+  /**
+   * Removes and returns the smallest element, or `undefined` (without notifying) when empty. O(log n).
+   */
   pop(): T | undefined {
     if (this.items.length === 0) return undefined;
     const top = this.extractTop(this.items);
@@ -39,10 +53,12 @@ export class BinaryHeap<T> extends Observable implements Collection<T> {
     return top;
   }
 
+  /** Returns the smallest element without removing it, or `undefined` when empty. O(1). */
   peek(): T | undefined {
     return this.items[0];
   }
 
+  /** Removes every element. O(1). */
   clear(): void {
     if (this.items.length === 0) return;
     this.items = [];
@@ -62,6 +78,9 @@ export class BinaryHeap<T> extends Observable implements Collection<T> {
     return [...this];
   }
 
+  /**
+   * Iterates over a snapshot in heap order (not sorted). O(n) up front; use {@link BinaryHeap.toSortedArray} for sorted output.
+   */
   [Symbol.iterator](): Iterator<T> {
     return this.guard([...this.items]);
   }
@@ -97,7 +116,10 @@ export class BinaryHeap<T> extends Observable implements Collection<T> {
     for (;;) {
       let child = 2 * i + 1;
       if (child >= n) break;
-      if (child + 1 < n && this.cmp(this.compare, heap[child + 1] as T, heap[child] as T) < 0) {
+      if (
+        child + 1 < n &&
+        this.cmp(this.compare, heap[child + 1] as T, heap[child] as T) < 0
+      ) {
         child++;
       }
       if (this.cmp(this.compare, heap[child] as T, value) >= 0) break;

@@ -8,6 +8,7 @@ interface Entry<K, V> {
   next: Entry<K, V> | undefined;
 }
 
+/** Options of {@link LRUCache}. */
 export interface LRUCacheOptions<K, V> {
   /** Called with the evicted pair after the cache is already consistent. Not called by `delete` or `clear`. */
   onEvict?: (key: K, value: V) => void;
@@ -21,6 +22,7 @@ export interface LRUCacheOptions<K, V> {
  * It has no comparator, traversal or reallocation, so it reports no probe events.
  */
 export class LRUCache<K, V> extends Observable implements Collection<[K, V]> {
+  /** Maximum number of entries. */
   readonly capacity: number;
   private readonly index = new Map<K, Entry<K, V>>();
   private readonly onEvict: ((key: K, value: V) => void) | undefined;
@@ -39,6 +41,9 @@ export class LRUCache<K, V> extends Observable implements Collection<[K, V]> {
     this.onEvict = options.onEvict;
   }
 
+  /**
+   * Builds a cache of `capacity` entries by setting `entries` in order, so the last entries win. No notification.
+   */
   static from<K, V>(
     capacity: number,
     entries: Iterable<readonly [K, V]>,
@@ -49,10 +54,12 @@ export class LRUCache<K, V> extends Observable implements Collection<[K, V]> {
     return cache;
   }
 
+  /** Number of entries. */
   get size(): number {
     return this.index.size;
   }
 
+  /** Whether the cache is empty. */
   isEmpty(): boolean {
     return this.index.size === 0;
   }
@@ -71,6 +78,7 @@ export class LRUCache<K, V> extends Observable implements Collection<[K, V]> {
     return this.index.get(k)?.value;
   }
 
+  /** Whether `k` is cached, without changing the recency order. O(1). */
   has(k: K): boolean {
     return this.index.has(k);
   }
@@ -106,6 +114,7 @@ export class LRUCache<K, V> extends Observable implements Collection<[K, V]> {
     this.finish(evicted);
   }
 
+  /** Removes `k` without calling `onEvict`. Returns `false` (no notification) when absent. O(1). */
   delete(k: K): boolean {
     const entry = this.index.get(k);
     if (!entry) return false;
@@ -124,10 +133,14 @@ export class LRUCache<K, V> extends Observable implements Collection<[K, V]> {
     this.notify();
   }
 
+  /** Entries from most to least recently used. O(n). */
   toArray(): [K, V][] {
     return [...this];
   }
 
+  /**
+   * Iterates `[key, value]` from most to least recently used, without changing the order. Throws {@link ConcurrentModificationError} if the cache changes meanwhile.
+   */
   [Symbol.iterator](): Iterator<[K, V]> {
     return this.guard(this.entries());
   }

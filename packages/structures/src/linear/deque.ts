@@ -5,24 +5,30 @@ const INITIAL_CAPACITY = 8;
 
 /** Double-ended queue backed by a ring buffer that doubles when full. */
 export class Deque<T> extends Observable implements Collection<T> {
-  private buffer: (T | undefined)[] = new Array<T | undefined>(INITIAL_CAPACITY);
+  private buffer: (T | undefined)[] = new Array<T | undefined>(
+    INITIAL_CAPACITY,
+  );
   private head = 0;
   private count = 0;
 
+  /** Builds a deque by pushing `source` at the back, in order. No notification. */
   static from<T>(source: Iterable<T>): Deque<T> {
     const deque = new Deque<T>();
     for (const value of source) deque.pushBack(value);
     return deque;
   }
 
+  /** Number of elements. */
   get size(): number {
     return this.count;
   }
 
+  /** Whether the deque is empty. */
   isEmpty(): boolean {
     return this.count === 0;
   }
 
+  /** Adds `value` at the back. O(1) amortized. */
   pushBack(value: T): void {
     this.growIfFull();
     this.buffer[this.index(this.count)] = value;
@@ -30,6 +36,7 @@ export class Deque<T> extends Observable implements Collection<T> {
     this.notify();
   }
 
+  /** Adds `value` at the front. O(1) amortized. */
   pushFront(value: T): void {
     this.growIfFull();
     this.head = (this.head - 1 + this.buffer.length) % this.buffer.length;
@@ -38,6 +45,7 @@ export class Deque<T> extends Observable implements Collection<T> {
     this.notify();
   }
 
+  /** Removes and returns the front element, or `undefined` (without notifying) when empty. O(1). */
   popFront(): T | undefined {
     if (this.count === 0) return undefined;
     const value = this.buffer[this.head];
@@ -48,6 +56,7 @@ export class Deque<T> extends Observable implements Collection<T> {
     return value;
   }
 
+  /** Removes and returns the back element, or `undefined` (without notifying) when empty. O(1). */
   popBack(): T | undefined {
     if (this.count === 0) return undefined;
     const last = this.index(this.count - 1);
@@ -58,10 +67,12 @@ export class Deque<T> extends Observable implements Collection<T> {
     return value;
   }
 
+  /** Returns the front element without removing it, or `undefined` when empty. O(1). */
   peekFront(): T | undefined {
     return this.at(0);
   }
 
+  /** Returns the back element without removing it, or `undefined` when empty. O(1). */
   peekBack(): T | undefined {
     return this.at(this.count - 1);
   }
@@ -72,6 +83,7 @@ export class Deque<T> extends Observable implements Collection<T> {
     return this.buffer[this.index(i)];
   }
 
+  /** Removes every element and releases the buffer. O(1). */
   clear(): void {
     if (this.count === 0) return;
     this.buffer = new Array<T | undefined>(INITIAL_CAPACITY);
@@ -80,10 +92,14 @@ export class Deque<T> extends Observable implements Collection<T> {
     this.notify();
   }
 
+  /** Elements from front to back. O(n). */
   toArray(): T[] {
     return [...this];
   }
 
+  /**
+   * Iterates lazily from front to back. Throws {@link ConcurrentModificationError} if the deque changes meanwhile.
+   */
   [Symbol.iterator](): Iterator<T> {
     return this.guard(this.items());
   }

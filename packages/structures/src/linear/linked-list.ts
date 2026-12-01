@@ -13,20 +13,24 @@ export class LinkedList<T> extends Observable implements Collection<T> {
   private tail: ListNode<T> | undefined;
   private count = 0;
 
+  /** Builds a list by appending `source` in order. No notification. */
   static from<T>(source: Iterable<T>): LinkedList<T> {
     const list = new LinkedList<T>();
     for (const value of source) list.append(value);
     return list;
   }
 
+  /** Number of elements. */
   get size(): number {
     return this.count;
   }
 
+  /** Whether the list is empty. */
   isEmpty(): boolean {
     return this.count === 0;
   }
 
+  /** Adds `value` at the end. O(1). */
   append(value: T): void {
     const node: ListNode<T> = { value, next: undefined };
     if (this.tail) this.tail.next = node;
@@ -36,6 +40,7 @@ export class LinkedList<T> extends Observable implements Collection<T> {
     this.notify();
   }
 
+  /** Adds `value` at the start. O(1). */
   prepend(value: T): void {
     const node: ListNode<T> = { value, next: this.head };
     this.head = node;
@@ -127,6 +132,7 @@ export class LinkedList<T> extends Observable implements Collection<T> {
     this.notify();
   }
 
+  /** Removes every element. O(1). */
   clear(): void {
     if (this.count === 0) return;
     this.head = undefined;
@@ -135,10 +141,14 @@ export class LinkedList<T> extends Observable implements Collection<T> {
     this.notify();
   }
 
+  /** Elements from head to tail. O(n). */
   toArray(): T[] {
     return [...this];
   }
 
+  /**
+   * Iterates lazily from head to tail. Throws {@link ConcurrentModificationError} if the list changes meanwhile.
+   */
   [Symbol.iterator](): Iterator<T> {
     return this.guard(this.items());
   }

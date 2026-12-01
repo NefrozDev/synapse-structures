@@ -5,6 +5,7 @@ import { Observable } from '../core/observable';
 import * as algorithms from './algorithms';
 import type { DijkstraResult } from './algorithms';
 
+/** Options of {@link Graph}. */
 export interface GraphOptions {
   /** Directed edges are one-way. Defaults to `false` (undirected). */
   readonly directed?: boolean;
@@ -27,25 +28,35 @@ export class Graph<K, E = undefined>
   // Directed graphs only: predecessors of each vertex, so removeVertex is O(degree).
   private readonly incoming = new Map<K, Set<K>>();
   private edges_ = 0;
+  /** Whether edges are one-way. */
   readonly directed: boolean;
 
+  /**
+   * Creates an empty graph.
+   *
+   * @param options - Set `directed: true` for one-way edges.
+   */
   constructor(options: GraphOptions = {}) {
     super();
     this.directed = options.directed ?? false;
   }
 
+  /** Number of vertices. */
   get vertexCount(): number {
     return this.adjacency.size;
   }
 
+  /** Number of edges. An undirected edge counts once. */
   get edgeCount(): number {
     return this.edges_;
   }
 
+  /** Number of vertices; same as `vertexCount`. */
   get size(): number {
     return this.adjacency.size;
   }
 
+  /** Whether the graph has no vertex. */
   isEmpty(): boolean {
     return this.adjacency.size === 0;
   }
@@ -57,6 +68,7 @@ export class Graph<K, E = undefined>
     return true;
   }
 
+  /** Whether `k` is a vertex. O(1). */
   hasVertex(k: K): boolean {
     return this.adjacency.has(k);
   }
@@ -106,6 +118,7 @@ export class Graph<K, E = undefined>
     this.notify();
   }
 
+  /** Whether the edge `from -> to` exists (either direction when undirected). O(1). */
   hasEdge(from: K, to: K): boolean {
     return this.adjacency.get(from)?.has(to) ?? false;
   }
@@ -131,6 +144,9 @@ export class Graph<K, E = undefined>
     return this.guard(this.requireVertex(k).keys());
   }
 
+  /**
+   * Lazily yields the vertices in insertion order. Throws {@link ConcurrentModificationError} if the graph changes meanwhile.
+   */
   vertices(): Generator<K> {
     return this.guard(this.adjacency.keys());
   }
@@ -204,6 +220,7 @@ export class Graph<K, E = undefined>
     return algorithms.dijkstra(this.view(), from, toWeight);
   }
 
+  /** Removes every vertex and edge. O(V). */
   clear(): void {
     if (this.adjacency.size === 0) return;
     this.adjacency.clear();
@@ -212,10 +229,12 @@ export class Graph<K, E = undefined>
     this.notify();
   }
 
+  /** The vertices in insertion order. O(V). */
   toArray(): K[] {
     return [...this.adjacency.keys()];
   }
 
+  /** Iterates over the vertices; same as `vertices()`. */
   [Symbol.iterator](): Iterator<K> {
     return this.vertices();
   }

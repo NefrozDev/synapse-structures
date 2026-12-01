@@ -48,6 +48,32 @@
           "command": "tsup",
           "cwd": "{projectRoot}"
         }
+      },
+      "docs": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "inputs": [
+          "production",
+          "^production",
+          "{workspaceRoot}/typedoc.json",
+          "{workspaceRoot}/typedoc.tsconfig.json",
+          "{workspaceRoot}/packages/structures-angular/src/**/*.ts"
+        ],
+        "outputs": [
+          "{workspaceRoot}/dist/docs"
+        ],
+        "options": {
+          "command": "typedoc",
+          "cwd": "{workspaceRoot}"
+        }
+      },
+      "bench": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "vitest bench --run --config vitest.bench.config.mts --reporter=verbose",
+          "cwd": "{projectRoot}"
+        }
       }
     }
   }

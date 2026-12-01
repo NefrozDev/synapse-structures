@@ -9,11 +9,20 @@ import type { TreeNode } from './tree-node';
  * (it is merely O(n) per operation).
  */
 export class BinarySearchTree<T> extends BinaryTreeBase<T, TreeNode<T>> {
+  /**
+   * Creates an empty tree.
+   *
+   * @param compare - Total order on elements. Defaults to `defaultCompare` (numbers and strings only).
+   */
   constructor(compare?: Comparator<T>) {
     super(compare);
   }
 
-  static from<T>(source: Iterable<T>, compare?: Comparator<T>): BinarySearchTree<T> {
+  /** Builds a tree by adding `source` in order. No notification. */
+  static from<T>(
+    source: Iterable<T>,
+    compare?: Comparator<T>,
+  ): BinarySearchTree<T> {
     const tree = new BinarySearchTree<T>(compare);
     for (const value of source) tree.insert(value);
     return tree;
@@ -61,6 +70,7 @@ export class BinarySearchTree<T> extends BinaryTreeBase<T, TreeNode<T>> {
     return true;
   }
 
+  /** Number of nodes on the longest root-to-leaf path. O(n): computed by walking the tree. */
   height(): number {
     return treeHeight(this.root);
   }

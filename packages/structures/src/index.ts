@@ -1,3 +1,12 @@
+/**
+ * Zero-dependency data structures and graph algorithms for TypeScript.
+ *
+ * Every mutable structure notifies subscribers once per call that changes state, and every
+ * traversal is a fail-fast generator.
+ *
+ * @packageDocumentation
+ * @module @synapse-engineering/structures
+ */
 export { Observable } from './core/observable';
 export type { Listener } from './core/observable';
 export type { Collection } from './core/collection';

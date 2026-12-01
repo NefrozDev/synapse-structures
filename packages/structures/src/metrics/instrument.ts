@@ -4,6 +4,7 @@ import { Recorder, systemNow, type MetricsRecorder } from './recorder';
 
 /** A structure returned by {@link instrument}: the same API plus a read-only `metrics` recorder. */
 export type Instrumented<S extends Observable> = S & {
+  /** Recorder of this proxy. It shadows any `metrics` member of the structure itself. */
   readonly metrics: MetricsRecorder;
 };
 

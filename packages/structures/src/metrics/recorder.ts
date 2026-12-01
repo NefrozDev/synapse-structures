@@ -25,7 +25,9 @@ export interface MethodStats {
  * Counters are reliable; timings are indicative.
  */
 export interface MetricsReport {
+  /** Timing statistics per method name. */
   methods: Record<string, MethodStats>;
+  /** Total probe events counted since creation or the last `reset()`. */
   counters: Record<ProbeEvent, number>;
 }
 

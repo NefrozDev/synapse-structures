@@ -19,16 +19,19 @@ export class Trie extends Observable implements Collection<string> {
   private root = createNode();
   private count = 0;
 
+  /** Builds a trie by inserting every word. No notification. */
   static from(words: Iterable<string>): Trie {
     const trie = new Trie();
     for (const word of words) trie.insert(word);
     return trie;
   }
 
+  /** Number of stored words. */
   get size(): number {
     return this.count;
   }
 
+  /** Whether no word is stored. */
   isEmpty(): boolean {
     return this.count === 0;
   }
@@ -52,10 +55,14 @@ export class Trie extends Observable implements Collection<string> {
     return true;
   }
 
+  /** Whether exactly `word` is stored. O(L), L being its length in code points. */
   has(word: string): boolean {
     return this.walk(word)?.isWord === true;
   }
 
+  /**
+   * Whether some stored word starts with `prefix`. O(L). The empty prefix always matches, even on an empty trie.
+   */
   hasPrefix(prefix: string): boolean {
     return this.walk(prefix) !== undefined;
   }
@@ -84,6 +91,7 @@ export class Trie extends Observable implements Collection<string> {
     return true;
   }
 
+  /** Removes every word. O(1). */
   clear(): void {
     if (this.count === 0) return;
     this.root = createNode();
@@ -96,10 +104,14 @@ export class Trie extends Observable implements Collection<string> {
     return this.guard(this.words(prefix));
   }
 
+  /**
+   * Lazily yields every stored word in code point order. Throws {@link ConcurrentModificationError} if the trie changes meanwhile.
+   */
   [Symbol.iterator](): Generator<string> {
     return this.guard(this.words(''));
   }
 
+  /** Every stored word, in code point order. */
   toArray(): string[] {
     return [...this];
   }
@@ -124,7 +136,9 @@ export class Trie extends Observable implements Collection<string> {
       if (!next) return;
       start = next;
     }
-    const stack: { node: TrieNode; word: string }[] = [{ node: start, word: prefix }];
+    const stack: { node: TrieNode; word: string }[] = [
+      { node: start, word: prefix },
+    ];
     for (let top = stack.pop(); top; top = stack.pop()) {
       this.probe?.count('visit');
       const { node, word } = top;

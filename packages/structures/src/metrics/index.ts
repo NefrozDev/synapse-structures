@@ -3,6 +3,7 @@
  * task. Probe counters are reliable; timings are indicative.
  *
  * @packageDocumentation
+ * @module @synapse-engineering/structures/metrics
  */
 export { instrument } from './instrument';
 export type { Instrumented } from './instrument';

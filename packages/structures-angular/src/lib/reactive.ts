@@ -8,22 +8,42 @@ import {
 } from '@angular/core';
 import type { Observable } from '@synapse-engineering/structures';
 
+/** Options of {@link Reactive.select}. */
 export interface ReactiveSelectOptions<R> {
+  /**
+   * Equality used to suppress updates when a recomputed value is equivalent. Defaults to `Object.is`.
+   */
   equal?: ValueEqualityFn<R>;
 }
 
+/** Options of {@link reactive}. */
 export interface ReactiveOptions {
   /** Overrides the ambient DestroyRef; required to auto-unsubscribe outside an injection context. */
   destroyRef?: DestroyRef;
 }
 
+/** Signal view of a structure, returned by {@link reactive}. */
 export interface Reactive<S extends Observable> {
+  /** The wrapped structure. Mutate it directly; the signals follow. */
   readonly structure: S;
   /** Incremented once per notification of the structure. */
   readonly version: Signal<number>;
+  /** Derives a `computed` signal from the structure; it recomputes after every notification. */
   select<R>(fn: (s: S) => R, options?: ReactiveSelectOptions<R>): Signal<R>;
-  readonly size: S extends { size: number } ? Signal<number> : never;
+  /** `Signal` of `structure.size`. Only available for structures with a numeric `size`. */
+  readonly size: S extends {
+    /** Marker only: selects structures that expose a numeric `size`. */
+    size: number;
+  }
+    ? Signal<number>
+    : never;
+  /**
+   * `Signal` of a snapshot array of the structure's elements, in iteration order. Only available for iterable structures.
+   */
   readonly items: S extends Iterable<infer T> ? Signal<readonly T[]> : never;
+  /**
+   * Unsubscribes from the structure. Idempotent. Called automatically when a `DestroyRef` is available.
+   */
   destroy(): void;
 }
 

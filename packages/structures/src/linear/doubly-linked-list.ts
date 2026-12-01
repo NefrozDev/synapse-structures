@@ -14,20 +14,24 @@ export class DoublyLinkedList<T> extends Observable implements Collection<T> {
   private tail: ListNode<T> | undefined;
   private count = 0;
 
+  /** Builds a list by appending `source` in order. No notification. */
   static from<T>(source: Iterable<T>): DoublyLinkedList<T> {
     const list = new DoublyLinkedList<T>();
     for (const value of source) list.append(value);
     return list;
   }
 
+  /** Number of elements. */
   get size(): number {
     return this.count;
   }
 
+  /** Whether the list is empty. */
   isEmpty(): boolean {
     return this.count === 0;
   }
 
+  /** Adds `value` at the end. O(1). */
   append(value: T): void {
     const node: ListNode<T> = { value, next: undefined, prev: this.tail };
     if (this.tail) this.tail.next = node;
@@ -37,6 +41,7 @@ export class DoublyLinkedList<T> extends Observable implements Collection<T> {
     this.notify();
   }
 
+  /** Adds `value` at the start. O(1). */
   prepend(value: T): void {
     const node: ListNode<T> = { value, next: this.head, prev: undefined };
     if (this.head) this.head.prev = node;
@@ -68,6 +73,7 @@ export class DoublyLinkedList<T> extends Observable implements Collection<T> {
     return node ? this.unlink(node) : undefined;
   }
 
+  /** Removes and returns the last element, or `undefined` (without notifying) when empty. O(1). */
   removeLast(): T | undefined {
     return this.tail ? this.unlink(this.tail) : undefined;
   }
@@ -113,6 +119,7 @@ export class DoublyLinkedList<T> extends Observable implements Collection<T> {
     this.notify();
   }
 
+  /** Removes every element. O(1). */
   clear(): void {
     if (this.count === 0) return;
     this.head = undefined;
@@ -121,10 +128,14 @@ export class DoublyLinkedList<T> extends Observable implements Collection<T> {
     this.notify();
   }
 
+  /** Elements from head to tail. O(n). */
   toArray(): T[] {
     return [...this];
   }
 
+  /**
+   * Iterates lazily from head to tail. Throws {@link ConcurrentModificationError} if the list changes meanwhile.
+   */
   [Symbol.iterator](): Iterator<T> {
     return this.guard(this.items());
   }

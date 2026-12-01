@@ -21,10 +21,16 @@ const refresh = <T>(node: AVLNode<T>): void => {
  * recording the path in an array, then rebalance bottom-up, so nothing recurses over user data.
  */
 export class AVLTree<T> extends BinaryTreeBase<T, AVLNode<T>> {
+  /**
+   * Creates an empty tree.
+   *
+   * @param compare - Total order on elements. Defaults to `defaultCompare` (numbers and strings only).
+   */
   constructor(compare?: Comparator<T>) {
     super(compare);
   }
 
+  /** Builds a tree by adding `source` in order. No notification. */
   static from<T>(source: Iterable<T>, compare?: Comparator<T>): AVLTree<T> {
     const tree = new AVLTree<T>(compare);
     for (const value of source) tree.add(value);
@@ -78,7 +84,11 @@ export class AVLTree<T> extends BinaryTreeBase<T, AVLNode<T>> {
       node.value = succ.value;
       removed = succ;
     }
-    this.replaceChild(path[path.length - 1], removed, removed.left ?? removed.right);
+    this.replaceChild(
+      path[path.length - 1],
+      removed,
+      removed.left ?? removed.right,
+    );
     this.count--;
     this.rebalance(path);
     this.notify();
@@ -124,13 +134,15 @@ export class AVLTree<T> extends BinaryTreeBase<T, AVLNode<T>> {
     if (factor > 1) {
       const left = node.left as AVLNode<T>;
       // Left-right case: first turn the left child's right-heavy shape into left-left.
-      if (heightOf(left.left) < heightOf(left.right)) node.left = this.rotateLeft(left);
+      if (heightOf(left.left) < heightOf(left.right))
+        node.left = this.rotateLeft(left);
       return this.rotateRight(node);
     }
     if (factor < -1) {
       const right = node.right as AVLNode<T>;
       // Right-left case: mirror image.
-      if (heightOf(right.right) < heightOf(right.left)) node.right = this.rotateRight(right);
+      if (heightOf(right.right) < heightOf(right.left))
+        node.right = this.rotateRight(right);
       return this.rotateLeft(node);
     }
     return node;

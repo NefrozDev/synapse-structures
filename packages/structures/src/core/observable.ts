@@ -2,10 +2,23 @@ import type { Comparator } from './compare';
 import { ConcurrentModificationError } from './errors';
 import type { Probe } from './probe';
 
+/** Callback registered with {@link Observable.subscribe}; called once after each mutation. */
 export type Listener = () => void;
 
+/**
+ * Base class of every structure: change notification, fail-fast iteration and optional probing.
+ *
+ * Subclass it to build your own structure that works with `reactive()` and the `/metrics` entry:
+ * call `notify()` once per public call that actually changes state, and iterate through `guard()`.
+ */
 export abstract class Observable {
+  /**
+   * Modification counter, incremented by every `notify()`. Live generators compare it to detect concurrent changes.
+   */
   protected modCount = 0;
+  /**
+   * Optional probe that receives work counters (`compare`, `rotation`, `resize`, `visit`). Attached only through the `/metrics` entry; `undefined` otherwise.
+   */
   protected probe: Probe | undefined;
   private readonly listeners = new Set<Listener>();
 
@@ -38,6 +51,7 @@ export abstract class Observable {
     }
   }
 
+  /** Calls `compare(a, b)` and reports one `compare` event to the probe, if any. */
   protected cmp<T>(compare: Comparator<T>, a: T, b: T): number {
     this.probe?.count('compare');
     return compare(a, b);

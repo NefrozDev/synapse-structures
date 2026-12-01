@@ -6,6 +6,11 @@ export class FenwickTree extends Observable implements Iterable<number> {
   // 1-based: tree[j] holds the sum of the (j & -j) elements ending at j.
   private readonly tree: number[];
 
+  /**
+   * Builds the tree in O(n).
+   *
+   * @param sizeOrValues - A size (all zeros) or the initial values. Values must be finite numbers; throws `RangeError` otherwise.
+   */
   constructor(sizeOrValues: number | readonly number[]) {
     super();
     if (typeof sizeOrValues === 'number') {
@@ -30,10 +35,14 @@ export class FenwickTree extends Observable implements Iterable<number> {
     }
   }
 
+  /** Number of elements (fixed at construction). */
   get size(): number {
     return this.n;
   }
 
+  /**
+   * Adds `delta` to the element at index `i`. O(log n). A zero delta is a no-op. Throws `RangeError` for an out-of-range index or a non-finite delta.
+   */
   add(i: number, delta: number): void {
     this.checkIndex(i);
     if (!Number.isFinite(delta)) {
@@ -70,11 +79,15 @@ export class FenwickTree extends Observable implements Iterable<number> {
     return this.sumFirst(end) - this.sumFirst(start);
   }
 
+  /** Element at index `i`. O(log n). Throws `RangeError` when `i` is out of range. */
   get(i: number): number {
     this.checkIndex(i);
     return this.rangeSum(i, i + 1);
   }
 
+  /**
+   * Iterates over the elements by index. The raw values are rebuilt first, so this costs O(n) time and memory up front.
+   */
   [Symbol.iterator](): Iterator<number> {
     return this.guard(this.items());
   }

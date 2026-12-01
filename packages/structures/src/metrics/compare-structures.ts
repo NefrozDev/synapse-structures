@@ -24,6 +24,7 @@ export interface Workload<S> {
  * `medianMs` is indicative only.
  */
 export interface ComparisonResult {
+  /** Key of the candidate factory in the `candidates` record. */
   candidate: string;
   /** Median duration of the measured runs (warm-up runs excluded). */
   medianMs: number;
@@ -60,7 +61,12 @@ export function compareStructures<S extends Observable>(
     seed?: number;
     now?: () => number;
   } = {},
-): { results: ComparisonResult[]; toTable(): string } {
+): {
+  /** One result per candidate, in the order of the `candidates` keys. */
+  results: ComparisonResult[];
+  /** Formats `results` as a plain-text table: candidate, median ms, then one column per probe event. */
+  toTable(): string;
+} {
   const { runs = 5, warmup = 1, seed = 42, now = systemNow } = options;
   if (!Number.isInteger(runs) || runs < 1) {
     throw new RangeError(`runs must be an integer >= 1, got ${runs}`);

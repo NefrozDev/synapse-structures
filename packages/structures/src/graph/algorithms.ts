@@ -3,6 +3,7 @@ import { GraphError } from '../core/errors';
 import { attachProbe, type Probe } from '../core/probe';
 import { PriorityQueue } from '../heap/priority-queue';
 
+/** Result of {@link Graph.dijkstra}. */
 export interface DijkstraResult<K> {
   /** Distance from the source; unreachable vertices are absent. The source maps to `0`. */
   readonly distances: ReadonlyMap<K, number>;
