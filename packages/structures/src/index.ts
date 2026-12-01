@@ -19,3 +19,5 @@ export { FenwickTree } from './range/fenwick-tree';
 export { UnionFind } from './sets/union-find';
 export { LRUCache } from './sets/lru-cache';
 export type { LRUCacheOptions } from './sets/lru-cache';
+export { Graph } from './graph/graph';
+export type { GraphOptions } from './graph/graph';
