@@ -5,7 +5,7 @@ export default defineConfig({
   // code into chunks, so both entries see the same classes.
   entry: { index: 'src/index.ts', 'metrics/index': 'src/metrics/index.ts' },
   format: ['esm'],
-  dts: true,
+  dts: { compilerOptions: { stripInternal: true } },
   target: 'es2022',
   sourcemap: true,
   clean: true,
