@@ -13,3 +13,4 @@ export { BinaryHeap } from './heap/binary-heap';
 export { PriorityQueue } from './heap/priority-queue';
 export { BinarySearchTree } from './tree/binary-search-tree';
 export { AVLTree } from './tree/avl-tree';
+export { Trie } from './tree/trie';
