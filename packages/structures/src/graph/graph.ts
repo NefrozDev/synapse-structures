@@ -17,7 +17,9 @@ export interface GraphOptions {
  * `undefined` makes `addEdge(a, b)` take no payload.
  *
  * Undirected edges are stored in both directions but counted once; a self-loop is stored
- * and counted once. Probe: `visit` is counted once per vertex yielded by `dfs`/`bfs`.
+ * and counted once. Probe (see `ProbeEvent`): `dfs`/`bfs` count one `visit` per vertex yielded and
+ * the algorithms one per vertex expanded; `vertices()`, `edges()`, `neighbors()` and the default
+ * iteration are plain iteration and count nothing.
  */
 export class Graph<K, E = undefined>
   extends Observable

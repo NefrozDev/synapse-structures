@@ -46,6 +46,7 @@ export class BinarySearchTree<T> extends BinaryTreeBase<T, TreeNode<T>> {
     let node = this.root;
     let side: 'left' | 'right' = 'left';
     while (node) {
+      this.probe?.count('visit');
       const c = this.cmp(this.compare, value, node.value);
       if (c === 0) break;
       parent = node;
@@ -58,9 +59,11 @@ export class BinarySearchTree<T> extends BinaryTreeBase<T, TreeNode<T>> {
       // Two children: copy the in-order successor's value here, then unlink the successor instead.
       let succParent = node;
       let succ = node.right;
+      this.probe?.count('visit');
       while (succ.left) {
         succParent = succ;
         succ = succ.left;
+        this.probe?.count('visit');
       }
       node.value = succ.value;
       if (succParent === node) node.right = succ.right;
@@ -89,6 +92,7 @@ export class BinarySearchTree<T> extends BinaryTreeBase<T, TreeNode<T>> {
     }
     let node = this.root;
     for (;;) {
+      this.probe?.count('visit');
       const c = this.cmp(this.compare, value, node.value);
       if (c === 0) return false;
       const next = c < 0 ? node.left : node.right;

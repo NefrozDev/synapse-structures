@@ -2,9 +2,18 @@
 import type { Observable } from './observable';
 
 /**
- * Work a structure reports to an attached probe: a comparator call (`compare`), an AVL rotation
- * (`rotation`), a buffer reallocation (`resize`), or a node or vertex yielded or expanded by a
- * traversal or algorithm (`visit`). Public as a type through the metrics entry.
+ * Work a structure reports to an attached probe. Public as a type through the metrics entry.
+ *
+ * - `compare`: one comparator call.
+ * - `rotation`: one AVL rotation.
+ * - `resize`: one buffer reallocation.
+ * - `visit`: one node or vertex yielded by a traversal (tree orders, `Trie` iteration,
+ *   `Graph#dfs`/`bfs`) or expanded by a search or algorithm, i.e. a node whose value, children or
+ *   neighbors are examined (tree lookups and the descents of `add`/`delete`, trie and list walks,
+ *   union-find parent chains, range-tree nodes, graph algorithms). Plain iteration in storage
+ *   order does not count: sequences, heaps, `LRUCache`, and `Graph#vertices`/`edges`/`neighbors`.
+ *
+ * This is the single definition of the counters; every structure follows it.
  */
 export type ProbeEvent = 'compare' | 'rotation' | 'resize' | 'visit';
 

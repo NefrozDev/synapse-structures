@@ -182,5 +182,14 @@ describe('Trie', () => {
       expect([...trie]).toEqual(['ab', 'ac']);
       expect(counts['visit']).toBe(4); // root, a, b, c
     });
+    it('counts the descent of withPrefix like a search, then each expanded node', () => {
+      const trie = Trie.from(['car', 'card', 'cart', 'dog']);
+      const counts = probed(trie);
+      expect([...trie.withPrefix('car')]).toEqual(['car', 'card', 'cart']);
+      expect(counts['visit']).toBe(6); // root, c, a on the way down; then r, d, t
+      counts['visit'] = 0;
+      expect([...trie.withPrefix('cx')]).toEqual([]);
+      expect(counts['visit']).toBe(2); // root, then c, which has no x
+    });
   });
 });

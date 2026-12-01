@@ -306,12 +306,18 @@ The `/metrics` entry answers "which structure suits my task?" with measurements.
 
 **Counters are reliable, timings are indicative.** The probe counts work the structure actually does, and the counts are deterministic for a given workload:
 
-| Counter    | Counted when                                                     |
-| ---------- | ---------------------------------------------------------------- |
-| `compare`  | a comparator is called                                           |
-| `rotation` | an AVL tree rotates                                              |
-| `resize`   | a buffer is reallocated (deque and queue)                        |
-| `visit`    | a node or vertex is yielded or expanded by a traversal or search |
+| Counter    | Counted when                                                                    |
+| ---------- | ------------------------------------------------------------------------------- |
+| `compare`  | a comparator is called                                                          |
+| `rotation` | an AVL tree rotates                                                             |
+| `resize`   | a buffer is reallocated (deque and queue)                                       |
+| `visit`    | a node or vertex is yielded by a traversal or expanded by a search or algorithm |
+
+The `visit` rule in detail, the same for every structure:
+
+- **Traversals count each node or vertex they yield**: the tree orders (`inOrder`, `preOrder`, `postOrder`, `levelOrder`, so also the default iteration of `BinarySearchTree` and `AVLTree`), `Trie` iteration and `withPrefix` (one visit per expanded trie node), and `Graph#dfs` and `Graph#bfs`.
+- **Searches and algorithms count each node or vertex they expand**, that is, whose value, children or neighbors they examine: tree lookups (`has`, `floor`, `ceiling`, `min`, `max`, and the descents of `add` and `delete`), `Trie` walks, linked-list walks (`at`, `indexOf`, `remove`, `insertAt`, `removeAt`), `UnionFind` parent chains, the segment and Fenwick tree nodes that updates and queries touch, and the graph algorithms (`hasCycle`, `topologicalSort`, `connectedComponents`, `shortestPath`, `dijkstra`).
+- **Plain iteration does not count**: the default iteration of the sequences, heaps, `LRUCache`, `UnionFind` and the range trees, and `Graph#vertices`, `Graph#edges`, `Graph#neighbors` and the default `Graph` iteration. These only read storage in order; nothing is searched.
 
 JavaScript timers are noisy, so treat milliseconds as a rough indication and compare counters first.
 
@@ -371,13 +377,13 @@ console.log(comparison.toTable());
 ```
 
 ```text
-candidate        | median ms | compare | rotation | resize | visit
------------------+-----------+---------+----------+--------+------
-AVLTree          |     2.216 |   39917 |     1989 |      0 |     0
-BinarySearchTree |    78.131 | 4000000 |        0 |      0 |     0
+candidate        | median ms | compare | rotation | resize |   visit
+-----------------+-----------+---------+----------+--------+--------
+AVLTree          |     2.627 |   39917 |     1989 |      0 |   39917
+BinarySearchTree |   131.697 | 4000000 |        0 |      0 | 4000000
 ```
 
-Sorted input turns the plain tree into a linked list: it makes about 100 times more comparisons. The `compare` and `rotation` columns will be the same on your machine; `median ms` will not. `comparison.results` holds the same data as objects (`candidate`, `medianMs`, `counters`).
+Sorted input turns the plain tree into a linked list: it makes about 100 times more comparisons, and expands as many more nodes (`visit`). The `compare` and `rotation` columns will be the same on your machine; `median ms` will not. `comparison.results` holds the same data as objects (`candidate`, `medianMs`, `counters`).
 
 Options: `runs` (measured runs, default 5), `warmup` (unmeasured runs, default 1), `seed` (default 42) and `now` (a clock in milliseconds, to test your own workloads deterministically).
 

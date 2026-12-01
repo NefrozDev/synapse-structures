@@ -60,6 +60,7 @@ export abstract class BinaryTreeBase<T, N extends ValueNode<T, N>>
   has(value: T): boolean {
     let node = this.root;
     while (node) {
+      this.probe?.count('visit');
       const c = this.cmp(this.compare, value, node.value);
       if (c === 0) return true;
       node = c < 0 ? node.left : node.right;
@@ -69,16 +70,12 @@ export abstract class BinaryTreeBase<T, N extends ValueNode<T, N>>
 
   /** Smallest element, or `undefined` when empty. */
   min(): T | undefined {
-    let node = this.root;
-    while (node?.left) node = node.left;
-    return node?.value;
+    return this.extreme('left');
   }
 
   /** Largest element, or `undefined` when empty. */
   max(): T | undefined {
-    let node = this.root;
-    while (node?.right) node = node.right;
-    return node?.value;
+    return this.extreme('right');
   }
 
   /** Greatest element <= `value`, or `undefined`. */
@@ -86,6 +83,7 @@ export abstract class BinaryTreeBase<T, N extends ValueNode<T, N>>
     let best: N | undefined;
     let node = this.root;
     while (node) {
+      this.probe?.count('visit');
       const c = this.cmp(this.compare, value, node.value);
       if (c === 0) return node.value;
       if (c < 0) {
@@ -103,6 +101,7 @@ export abstract class BinaryTreeBase<T, N extends ValueNode<T, N>>
     let best: N | undefined;
     let node = this.root;
     while (node) {
+      this.probe?.count('visit');
       const c = this.cmp(this.compare, value, node.value);
       if (c === 0) return node.value;
       if (c > 0) {
@@ -162,6 +161,18 @@ export abstract class BinaryTreeBase<T, N extends ValueNode<T, N>>
   /** Iterates in ascending order; same as `inOrder()`. */
   [Symbol.iterator](): Iterator<T> {
     return this.inOrder();
+  }
+
+  /** Follows `side` links from the root: one `visit` per node expanded. */
+  private extreme(side: 'left' | 'right'): T | undefined {
+    let node = this.root;
+    while (node) {
+      this.probe?.count('visit');
+      const next: N | undefined = node[side];
+      if (!next) return node.value;
+      node = next;
+    }
+    return undefined;
   }
 
   // Counts one `visit` per node actually pulled by the consumer.

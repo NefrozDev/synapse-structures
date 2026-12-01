@@ -79,6 +79,22 @@ describe('Graph', () => {
       expect(counts.visit).toBe(10);
     });
 
+    it('counts no visit for plain iteration: vertices, edges, neighbors and the default iterator', () => {
+      const g = fixture();
+      const counts: Partial<Record<ProbeEvent, number>> = {};
+      attachProbe(g, {
+        count: (event, n = 1) => {
+          counts[event] = (counts[event] ?? 0) + n;
+        },
+      });
+      expect([...g]).toHaveLength(5);
+      expect([...g.vertices()]).toHaveLength(5);
+      expect([...g.edges()]).toHaveLength(5);
+      expect([...g.neighbors('D')]).toHaveLength(3);
+      expect(g.toArray()).toHaveLength(5);
+      expect(counts).toEqual({});
+    });
+
     it('throws ConcurrentModificationError when mutated mid-traversal', () => {
       const g = fixture();
       const traversal = g.bfs('A');

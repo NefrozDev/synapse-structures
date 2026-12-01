@@ -202,20 +202,48 @@ describe('BinarySearchTree', () => {
   });
 
   describe('probe', () => {
-    it('counts visit per yielded node and compare per search step', () => {
-      const tree = build([2, 1, 3]);
-      const counts: Record<string, number> = {};
+    function probed(tree: BinarySearchTree<number>): Record<string, number> {
+      const counts: Record<string, number> = { visit: 0, compare: 0 };
       attachProbe(tree, {
         count: (e, n = 1) => {
           counts[e] = (counts[e] ?? 0) + n;
         },
       });
+      return counts;
+    }
+
+    it('counts one visit per yielded node and no compare for traversals', () => {
+      const tree = build([2, 1, 3]);
+      const counts = probed(tree);
       expect([...tree.inOrder()]).toEqual([1, 2, 3]);
-      expect(counts['visit']).toBe(3);
-      expect(counts['compare']).toBeUndefined();
-      tree.has(3);
-      expect(counts['compare']).toBe(2);
-      expect(counts['visit']).toBe(3);
+      expect(counts).toEqual({ visit: 3, compare: 0 });
+    });
+
+    it('counts one visit per node expanded by a search, and one compare per comparator call', () => {
+      // 8(3(1, 6(4, 7)), 10(-, 14(13, -)))
+      const tree = build(FIXED);
+      const counts = probed(tree);
+      expect(tree.has(7)).toBe(true); // 8, 3, 6, 7
+      expect(counts).toEqual({ visit: 4, compare: 4 });
+      expect(tree.floor(12)).toBe(10); // 8, 10, 14, 13
+      expect(counts).toEqual({ visit: 8, compare: 8 });
+      expect(tree.ceiling(2)).toBe(3); // 8, 3, 1
+      expect(counts).toEqual({ visit: 11, compare: 11 });
+      expect(tree.min()).toBe(1); // 8, 3, 1: no comparator involved
+      expect(tree.max()).toBe(14); // 8, 10, 14
+      expect(counts).toEqual({ visit: 17, compare: 11 });
+      expect(new BinarySearchTree<number>().min()).toBeUndefined();
+    });
+
+    it('counts the descent of add and delete, including the successor search', () => {
+      const tree = build(FIXED);
+      const counts = probed(tree);
+      tree.add(5); // 8, 3, 6, 4
+      expect(counts).toEqual({ visit: 4, compare: 4 });
+      tree.delete(3); // 8, 3 found; successor: 6, 4
+      expect(counts).toEqual({ visit: 8, compare: 6 });
+      expect(tree.add(8)).toBe(false); // 8 only
+      expect(counts).toEqual({ visit: 9, compare: 7 });
     });
   });
 

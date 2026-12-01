@@ -51,6 +51,7 @@ export class AVLTree<T> extends BinaryTreeBase<T, AVLNode<T>> {
     let node = this.root;
     let goLeft = false;
     while (node) {
+      this.probe?.count('visit');
       const c = this.cmp(this.compare, value, node.value);
       if (c === 0) return false;
       path.push(node);
@@ -73,6 +74,7 @@ export class AVLTree<T> extends BinaryTreeBase<T, AVLNode<T>> {
     const path: AVLNode<T>[] = [];
     let node = this.root;
     while (node) {
+      this.probe?.count('visit');
       const c = this.cmp(this.compare, value, node.value);
       if (c === 0) break;
       path.push(node);
@@ -85,9 +87,11 @@ export class AVLTree<T> extends BinaryTreeBase<T, AVLNode<T>> {
       // Two children: copy the in-order successor's value here, then unlink the successor instead.
       path.push(node);
       let succ = node.right;
+      this.probe?.count('visit');
       while (succ.left) {
         path.push(succ);
         succ = succ.left;
+        this.probe?.count('visit');
       }
       node.value = succ.value;
       removed = succ;

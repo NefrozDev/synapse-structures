@@ -238,8 +238,27 @@ describe('AVLTree', () => {
       expect([...tree.inOrder()]).toEqual([1, 2, 3]);
       expect(counts['visit']).toBe(3);
       expect(counts['compare']).toBeUndefined();
-      tree.has(3);
-      expect(counts['compare']).toBe(2);
+    });
+    it('counts one visit per node expanded by a search', () => {
+      const tree = build([2, 1, 3]);
+      const counts = recordProbe(tree);
+      tree.has(3); // 2, 3
+      expect(counts).toEqual({ compare: 2, visit: 2 });
+      tree.min(); // 2, 1
+      tree.max(); // 2, 3
+      expect(counts).toEqual({ compare: 2, visit: 6 });
+      tree.floor(0); // 2, 1
+      tree.ceiling(4); // 2, 3
+      expect(counts).toEqual({ compare: 6, visit: 10 });
+    });
+    it('counts the descent of add and delete, including the successor search', () => {
+      const tree = build([4, 2, 6, 5, 7]); // 4(2, 6(5, 7))
+      const counts = recordProbe(tree);
+      tree.add(3); // 4, 2
+      expect(counts).toEqual({ compare: 2, visit: 2 });
+      tree.delete(4); // 4 found; successor: 6, 5
+      expect(counts['compare']).toBe(3);
+      expect(counts['visit']).toBe(5);
     });
     it('counts compare on add and rotation on 1,2,3', () => {
       const tree = new AVLTree<number>();

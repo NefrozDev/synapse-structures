@@ -116,7 +116,7 @@ export class Trie extends Observable implements Collection<string> {
     return [...this];
   }
 
-  /** Walks `text` from the root, counting one visit per character; undefined if the path ends. */
+  /** Walks `text` from the root, counting one visit per node expanded; undefined if the path ends. */
   private walk(text: string): TrieNode | undefined {
     let node = this.root;
     for (const ch of text) {
@@ -129,13 +129,9 @@ export class Trie extends Observable implements Collection<string> {
   }
 
   private *words(prefix: string): Generator<string> {
-    // Descent to the prefix node is not counted: only expanded nodes are visits here.
-    let start = this.root;
-    for (const ch of prefix) {
-      const next = start.children.get(ch);
-      if (!next) return;
-      start = next;
-    }
+    // The descent is a search like has(): it counts the nodes it expands on the way down.
+    const start = this.walk(prefix);
+    if (!start) return;
     const stack: { node: TrieNode; word: string }[] = [
       { node: start, word: prefix },
     ];

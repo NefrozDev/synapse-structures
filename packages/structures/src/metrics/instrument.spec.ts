@@ -149,7 +149,8 @@ describe('instrument', () => {
     expect(counters.rotation).toBeGreaterThanOrEqual(1);
     expect(counters.compare).toBeGreaterThan(0);
     expect(counters.resize).toBe(0);
-    expect(counters.visit).toBe(0);
+    // add(1) starts an empty tree; add(2) expands 1; add(3) expands 1 then 2.
+    expect(counters.visit).toBe(3);
   });
 
   it('always reports all four counters, even for a structure that emits nothing', () => {
