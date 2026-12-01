@@ -11,3 +11,4 @@ export { LinkedList } from './linear/linked-list';
 export { DoublyLinkedList } from './linear/doubly-linked-list';
 export { BinaryHeap } from './heap/binary-heap';
 export { PriorityQueue } from './heap/priority-queue';
+export { BinarySearchTree } from './tree/binary-search-tree';
