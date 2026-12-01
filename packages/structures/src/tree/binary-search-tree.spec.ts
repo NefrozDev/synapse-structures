@@ -249,6 +249,8 @@ describe('BinarySearchTree', () => {
 
   describe('degenerate depth (no stack overflow)', () => {
     it('handles ascending inserts, traversals, height and delete iteratively', () => {
+      // Building a degenerate tree is O(n²): 10 000 nodes take ~3 s under coverage, while
+      // 30 000 took ~25 s, too slow for every CI run.
       const n = 10_000;
       const tree = new BinarySearchTree<number>((a, b) => a - b);
       for (let i = 0; i < n; i++) tree.add(i);
