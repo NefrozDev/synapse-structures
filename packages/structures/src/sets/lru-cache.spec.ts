@@ -118,9 +118,10 @@ describe('LRUCache', () => {
     expect(c.peek('a')).toBe(1);
   });
 
-  it('a get miss returns undefined and does not notify; a hit notifies once', () => {
+  it('a get miss returns undefined and does not notify; a reordering hit notifies once', () => {
     const c = new LRUCache<string, number>(2);
     c.set('a', 1);
+    c.set('b', 2);
     const listener = vi.fn();
     c.subscribe(listener);
     expect(c.get('zz')).toBeUndefined();
@@ -129,19 +130,24 @@ describe('LRUCache', () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
-  it('get on the entry that is already most recent still notifies once and keeps order', () => {
+  it('get on the entry that is already most recent changes nothing: no notification', () => {
     const c = LRUCache.from<string, number>(2, [
       ['a', 1],
       ['b', 2],
     ]);
     const listener = vi.fn();
     c.subscribe(listener);
+    const live = c[Symbol.iterator]();
     expect(c.get('b')).toBe(2);
-    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).not.toHaveBeenCalled();
+    // Not a mutation, so a live iterator stays valid.
+    expect(live.next().value).toEqual(['b', 2]);
     expect(c.toArray()).toEqual([
       ['b', 2],
       ['a', 1],
     ]);
+    expect(c.get('a')).toBe(1);
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 
   it('get promotes from the tail and from the middle, keeping links valid', () => {
@@ -183,6 +189,51 @@ describe('LRUCache', () => {
     expect(c.size).toBe(2);
     expect(c.toArray()).toEqual([
       ['a', 10],
+      ['b', 2],
+    ]);
+  });
+
+  it('set of the most recent key with the same value (Object.is) is a silent no-op', () => {
+    const onEvict = vi.fn();
+    const c = new LRUCache<string, number>(2, { onEvict });
+    c.set('a', 1);
+    c.set('b', NaN);
+    const listener = vi.fn();
+    c.subscribe(listener);
+    const live = c[Symbol.iterator]();
+    c.set('b', NaN);
+    expect(listener).not.toHaveBeenCalled();
+    expect(onEvict).not.toHaveBeenCalled();
+    expect(live.next().value).toEqual(['b', NaN]);
+    expect(c.toArray()).toEqual([
+      ['b', NaN],
+      ['a', 1],
+    ]);
+  });
+
+  it('set of the most recent key notifies once when the value changes, even 0 to -0', () => {
+    const c = new LRUCache<string, number>(2);
+    c.set('a', 0);
+    const listener = vi.fn();
+    c.subscribe(listener);
+    c.set('a', -0);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(Object.is(c.peek('a'), -0)).toBe(true);
+    c.set('a', 5);
+    expect(listener).toHaveBeenCalledTimes(2);
+    expect(c.peek('a')).toBe(5);
+  });
+
+  it('set of an older key with the same value still notifies once, because it reorders', () => {
+    const c = new LRUCache<string, number>(2);
+    c.set('a', 1);
+    c.set('b', 2);
+    const listener = vi.fn();
+    c.subscribe(listener);
+    c.set('a', 1);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(c.toArray()).toEqual([
+      ['a', 1],
       ['b', 2],
     ]);
   });
@@ -233,10 +284,12 @@ describe('LRUCache', () => {
   it('a get hit on an undefined value still notifies (hit is not confused with a miss)', () => {
     const c = new LRUCache<string, number | undefined>(2);
     c.set('a', undefined);
+    c.set('b', 2); // so that the hit on 'a' reorders
     const listener = vi.fn();
     c.subscribe(listener);
     expect(c.get('a')).toBeUndefined();
     expect(listener).toHaveBeenCalledTimes(1);
+    expect(c.toArray().map(([k]) => k)).toEqual(['a', 'b']);
   });
 
   it('iteration throws ConcurrentModificationError after a change, including a get hit', () => {

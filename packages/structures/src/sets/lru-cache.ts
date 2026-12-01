@@ -18,7 +18,8 @@ export interface LRUCacheOptions<K, V> {
  * Least-recently-used cache: a `Map` for O(1) lookup plus an intrusive doubly linked list
  * for O(1) recency updates. Iterates `[key, value]` from most to least recently used.
  *
- * `get` is the one read that notifies, because a hit reorders the cache. `peek` and `has` do not.
+ * `get` is the one read that can notify: a hit on any entry but the most recent one reorders the
+ * cache. `peek` and `has` never notify.
  * It has no comparator, traversal or reallocation, so it reports no probe events.
  */
 export class LRUCache<K, V> extends Observable implements Collection<[K, V]> {
@@ -64,12 +65,17 @@ export class LRUCache<K, V> extends Observable implements Collection<[K, V]> {
     return this.index.size === 0;
   }
 
-  /** Returns the value and marks it most recently used (one notification). A miss is silent. */
+  /**
+   * Returns the value and marks it most recently used. One notification when that reorders the
+   * cache; a miss, or a hit on the most recent entry, changes nothing and is silent.
+   */
   get(k: K): V | undefined {
     const entry = this.index.get(k);
     if (!entry) return undefined;
-    this.moveToHead(entry);
-    this.notify();
+    if (entry !== this.head) {
+      this.moveToHead(entry);
+      this.notify();
+    }
     return entry.value;
   }
 
@@ -85,13 +91,15 @@ export class LRUCache<K, V> extends Observable implements Collection<[K, V]> {
 
   /**
    * Inserts or updates `k` as most recently used. Inserting a new key at capacity evicts the
-   * least recently used entry. One notification per call. If `onEvict` throws, the cache is
-   * already consistent and listeners have run; its error is rethrown afterwards (together with
-   * any listener error, as an `AggregateError`).
+   * least recently used entry. One notification per call, except a no-op: setting the most
+   * recent key to the value it already holds (`Object.is`) is silent. If `onEvict` throws, the
+   * cache is already consistent and listeners have run; its error is rethrown afterwards
+   * (together with any listener error, as an `AggregateError`).
    */
   set(k: K, v: V): void {
     const existing = this.index.get(k);
     if (existing) {
+      if (existing === this.head && Object.is(existing.value, v)) return;
       existing.value = v;
       this.moveToHead(existing);
       this.notify();
