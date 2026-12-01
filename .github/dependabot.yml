@@ -4,12 +4,42 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: chore(deps)
     groups:
+      # Angular and Nx move in lockstep (@nx/angular supports a given Angular range, and the
+      # Angular toolchain is pinned to the same minor), so they are updated in one pull request.
+      # Groups are matched in order: this one must stay before minor-and-patch.
+      angular-and-nx:
+        patterns:
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - '@schematics/angular'
+          - ng-packagr
+          - nx
+          - '@nx/*'
       minor-and-patch:
         update-types:
           - minor
           - patch
+    ignore:
+      # Major Angular and Nx upgrades need code and config migrations that Dependabot cannot run:
+      # upgrade them by hand with `npx nx migrate latest` (then `npx nx migrate --run-migrations`).
+      - dependency-name: '@angular/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@angular-devkit/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: '@schematics/angular'
+        update-types: [version-update:semver-major]
+      - dependency-name: ng-packagr
+        update-types: [version-update:semver-major]
+      - dependency-name: nx
+        update-types: [version-update:semver-major]
+      - dependency-name: '@nx/*'
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: chore(deps)
