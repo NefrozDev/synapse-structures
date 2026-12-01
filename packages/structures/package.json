@@ -11,12 +11,12 @@
     ".": {
       "@synapse-engineering/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "default": "./dist/index.js"
     },
     "./metrics": {
       "@synapse-engineering/source": "./src/metrics/index.ts",
       "types": "./dist/metrics/index.d.ts",
-      "import": "./dist/metrics/index.js"
+      "default": "./dist/metrics/index.js"
     },
     "./package.json": "./package.json"
   },
