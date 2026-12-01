@@ -15,8 +15,14 @@
   },
   "keywords": [
     "angular",
+    "angular-signals",
     "signals",
-    "data-structures"
+    "zoneless",
+    "typescript",
+    "data-structures",
+    "graph",
+    "dfs",
+    "bfs"
   ],
   "peerDependencies": {
     "@angular/core": "^22.0.0",
