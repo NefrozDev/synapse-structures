@@ -14,7 +14,7 @@ import {
   provideZonelessChangeDetection,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Queue, Stack } from '@synapse-engineering/structures';
+import { LRUCache, Queue, Stack } from '@synapse-engineering/structures';
 import { reactive } from './index';
 
 // The Angular test builder bundles specs, so `import.meta.url` is not available: Nx runs the
@@ -164,6 +164,34 @@ describe('README examples', () => {
     TestBed.resetTestingModule();
     owned.structure.enqueue('b');
     expect(owned.size()).toBe(1);
+  });
+
+  it('selectors only read: peek, not get, on an LRUCache', () => {
+    const cache = reactive(new LRUCache<string, number>(100));
+    cache.structure.set('answer', 42);
+    cache.structure.set('other', 7);
+
+    // peek() neither reorders nor notifies: safe inside a selector.
+    const answer = cache.select((c) => c.peek('answer'));
+    console.log(answer()); // 42
+
+    // get('answer') would reorder the cache, notify, and throw NG0600 here.
+    const unsafe = cache.select((c) => c.get('answer'));
+    try {
+      unsafe();
+    } catch (error) {
+      console.log(String(error).includes('NG0600')); // true
+    }
+    cache.destroy();
+
+    expect(logs).toEqual([42, true]);
+    // get() reordered the cache before its notification threw (mutations are never rolled
+    // back), while the signals missed that change: version still counts the two set() calls.
+    expect(cache.structure.toArray().map(([key]) => key)).toEqual([
+      'answer',
+      'other',
+    ]);
+    expect(cache.version()).toBe(2);
   });
 });
 

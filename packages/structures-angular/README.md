@@ -93,7 +93,7 @@ stack.destroy(); // see "The destroy contract" below
 
 Good to know:
 
-- **One notification per change.** Structures notify once per public call that really changes state (no-ops and reads do not notify, `LRUCache#get` does). `version` counts those notifications, and several changes in a row are folded into one recomputation when you read a signal.
+- **One notification per change.** Structures notify once per public call that really changes state (no-ops and reads do not notify; `LRUCache#get` does when a hit reorders the cache). `version` counts those notifications, and several changes in a row are folded into one recomputation when you read a signal.
 - **`select` is where you should do the work.** `items` copies the whole structure on every change, which is fine for lists on a screen and wasteful for 100 000 elements. Select what the view needs: `select((tree) => tree.min())`, `select((graph) => graph.edgeCount)`.
 - Pass `equal` to `select` to stop a recomputed but equivalent value (a new array with the same content, for example) from notifying consumers.
 - The structure is **not deeply reactive**: it notifies when its own state changes, not when you mutate an object stored inside it.
@@ -126,6 +126,30 @@ function createJobs(destroyRef: DestroyRef) {
 ```
 
 If the `DestroyRef` is already destroyed when `reactive()` is called, Angular throws and the structure is left with no listener.
+
+The other half of the contract: **selectors only read**. A selector runs inside a `computed`, and anything that notifies there writes to `version` while the `computed` is evaluating, which Angular rejects with `NG0600` ("Writing to signals is not allowed in a `computed`"). Beyond the obvious mutations, watch out for `LRUCache#get`: a hit reorders the cache, so it notifies (except on the most recent entry, which makes the error intermittent). Read an `LRUCache` with `peek()` in a selector, and call `get()` only from event handlers and other code outside `computed`.
+
+```ts
+import { LRUCache } from '@synapse-engineering/structures';
+import { reactive } from '@synapse-engineering/structures-angular';
+
+const cache = reactive(new LRUCache<string, number>(100));
+cache.structure.set('answer', 42);
+cache.structure.set('other', 7);
+
+// peek() neither reorders nor notifies: safe inside a selector.
+const answer = cache.select((c) => c.peek('answer'));
+console.log(answer()); // 42
+
+// get('answer') would reorder the cache, notify, and throw NG0600 here.
+const unsafe = cache.select((c) => c.get('answer'));
+try {
+  unsafe();
+} catch (error) {
+  console.log(String(error).includes('NG0600')); // true
+}
+cache.destroy();
+```
 
 ## API reference
 
