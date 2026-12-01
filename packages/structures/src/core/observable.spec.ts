@@ -175,6 +175,28 @@ describe('Observable', () => {
       expect((caught as AggregateError).errors).toEqual([e1, e2]);
     });
 
+    it('keeps the mutation applied when a listener throws', () => {
+      const c = new Counter();
+      c.subscribe(() => {
+        throw new Error('boom');
+      });
+      expect(() => c.add(1)).toThrow('boom');
+      expect(c.version).toBe(1);
+      expect([...c.iterate()]).toEqual([1]);
+    });
+
+    it('still runs a listener unsubscribed by an earlier listener in the same notify', () => {
+      const c = new Counter();
+      const second = vi.fn();
+      let offSecond: () => void = () => undefined;
+      c.subscribe(() => offSecond());
+      offSecond = c.subscribe(second);
+      c.touch();
+      expect(second).toHaveBeenCalledTimes(1);
+      c.touch();
+      expect(second).toHaveBeenCalledTimes(1);
+    });
+
     it('does not throw when there are no listeners', () => {
       expect(() => new Counter().touch()).not.toThrow();
     });
@@ -224,11 +246,20 @@ describe('Observable', () => {
       const c = new Counter();
       c.add(1);
       c.add(2);
-      const it = c.iterate();
-      it.next();
-      it.return(undefined);
+      for (const item of c.iterate()) {
+        expect(item).toBe(1);
+        break;
+      }
       expect(() => c.add(3)).not.toThrow();
       expect([...c.iterate()]).toEqual([1, 2, 3]);
+    });
+
+    it('captures modCount at call time, before the first next()', () => {
+      const c = new Counter();
+      c.add(1);
+      const it = c.iterate();
+      c.add(2);
+      expect(() => it.next()).toThrow(ConcurrentModificationError);
     });
   });
 });

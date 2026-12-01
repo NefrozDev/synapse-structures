@@ -23,6 +23,7 @@ export abstract class Observable {
   protected notify(): void {
     this.modCount++;
     const errors: unknown[] = [];
+    // Snapshot semantics: a listener unsubscribed by an earlier one in this pass still runs once.
     // Iterate over a copy so (un)subscribing inside a listener cannot skip or add calls.
     for (const listener of [...this.listeners]) {
       try {
@@ -42,9 +43,14 @@ export abstract class Observable {
     return compare(a, b);
   }
 
-  /** Fail-fast iteration: throws if the structure changed since the generator started. */
-  protected *guard<T>(source: Iterable<T>): Generator<T> {
+  /** Fail-fast iteration: throws if the structure changed since this method was called. */
+  protected guard<T>(source: Iterable<T>): Generator<T> {
+    // Captured eagerly: a generator body would only run on the first next().
     const expected = this.modCount;
+    return this.guarded(source, expected);
+  }
+
+  private *guarded<T>(source: Iterable<T>, expected: number): Generator<T> {
     for (const item of source) {
       if (this.modCount !== expected) throw new ConcurrentModificationError();
       yield item;
