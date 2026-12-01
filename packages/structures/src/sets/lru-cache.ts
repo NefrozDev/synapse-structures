@@ -107,9 +107,10 @@ export class LRUCache<K, V> extends Observable implements Collection<[K, V]> {
     }
     let evicted: Entry<K, V> | undefined;
     if (this.index.size >= this.capacity) {
-      evicted = this.tail as Entry<K, V>;
-      this.unlink(evicted);
-      this.index.delete(evicted.key);
+      const lru = this.tail as Entry<K, V>;
+      this.unlink(lru);
+      this.index.delete(lru.key);
+      evicted = lru;
     }
     const entry: Entry<K, V> = {
       key: k,

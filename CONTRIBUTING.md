@@ -57,6 +57,7 @@ The core package enforces **90 % line and branch coverage**: the build fails bel
 
 - No runtime dependencies in `structures`.
 - No `any` in public types. `strict`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` are on.
+- ESLint runs typescript-eslint `strictTypeChecked` (type-aware) on every `.ts` file. Relax a rule only in `eslint.config.mjs`, with a one-line justification.
 - Traversals are iterative generators. Nothing recurses over user-sized data.
 - Reading from an empty structure, or reading or removing at an out-of-range index (`at`, `removeAt`), returns `undefined`. Other invalid arguments throw `RangeError` or a library error class.
 - Every export needs a TSDoc comment: `nx run structures:docs` fails on undocumented exports.

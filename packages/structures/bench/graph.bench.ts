@@ -16,10 +16,14 @@ describe(`Graph (${N} vertices, ${graph.edgeCount} edges)`, () => {
   test('traversals and shortest paths', async ({ bench }) => {
     await bench.compare(
       bench('bfs', () => {
-        for (const _vertex of graph.bfs(0)) void _vertex;
+        let last = -1;
+        for (const vertex of graph.bfs(0)) last = vertex;
+        return last;
       }),
       bench('dfs', () => {
-        for (const _vertex of graph.dfs(0)) void _vertex;
+        let last = -1;
+        for (const vertex of graph.dfs(0)) last = vertex;
+        return last;
       }),
       bench('dijkstra', () => {
         graph.dijkstra(0);

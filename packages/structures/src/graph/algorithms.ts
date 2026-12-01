@@ -98,7 +98,7 @@ function hasUndirectedCycle<K, E>(g: GraphView<K, E>): boolean {
       }
       const n = next.value;
       if (sameValueZero(n, frame.v)) return true;
-      if (frame.hasParent && sameValueZero(n, frame.parent as K)) continue;
+      if (frame.hasParent && sameValueZero(n, frame.parent)) continue;
       if (visited.has(n)) return true;
       enter(n, frame.v, true);
     }

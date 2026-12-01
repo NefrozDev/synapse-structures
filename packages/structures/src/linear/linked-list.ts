@@ -54,8 +54,14 @@ export class LinkedList<T> extends Observable implements Collection<T> {
     if (!Number.isInteger(i) || i < 0 || i > this.count) {
       throw new RangeError(`Index ${i} is out of range [0, ${this.count}]`);
     }
-    if (i === 0) return this.prepend(value);
-    if (i === this.count) return this.append(value);
+    if (i === 0) {
+      this.prepend(value);
+      return;
+    }
+    if (i === this.count) {
+      this.append(value);
+      return;
+    }
     const before = this.nodeAt(i - 1) as ListNode<T>;
     before.next = { value, next: before.next };
     this.count++;

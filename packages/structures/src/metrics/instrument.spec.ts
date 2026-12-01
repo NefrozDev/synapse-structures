@@ -248,6 +248,7 @@ describe('instrument', () => {
   it('does not wrap constructor nor Object.prototype methods', () => {
     const stack = instrument(new Stack<number>());
     expect(stack.constructor).toBe(Stack);
+    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- the default format is the point
     expect(stack.toString()).toBe('[object Object]');
     // Unwrapped, so `this` is the proxy itself rather than the target.
     expect(stack.valueOf()).toBe(stack);
