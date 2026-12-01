@@ -1,0 +1,97 @@
+import fc from 'fast-check';
+import { describe, expect, it, vi } from 'vitest';
+import { ConcurrentModificationError } from '../core/errors';
+import { attachProbe } from '../core/probe';
+import { BinaryHeap } from './binary-heap';
+import { PriorityQueue } from './priority-queue';
+
+describe('PriorityQueue', () => {
+  it('dequeues smallest first', () => {
+    const q = new PriorityQueue<number>();
+    [5, 1, 4, 2].forEach((v) => q.enqueue(v));
+    expect(q.peek()).toBe(1);
+    expect([q.dequeue(), q.dequeue(), q.dequeue(), q.dequeue()]).toEqual([1, 2, 4, 5]);
+    expect(q.size).toBe(0);
+  });
+
+  it('property: dequeue order is sorted ascending', () => {
+    fc.assert(
+      fc.property(fc.array(fc.integer()), (values) => {
+        const q = PriorityQueue.from(values);
+        const out: number[] = [];
+        while (!q.isEmpty()) out.push(q.dequeue() as number);
+        expect(out).toEqual([...values].sort((a, b) => a - b));
+      }),
+    );
+  });
+
+  it('honours a custom comparator in enqueue and from', () => {
+    const max = (a: number, b: number) => b - a;
+    const q = new PriorityQueue<number>(max);
+    [1, 3, 2].forEach((v) => q.enqueue(v));
+    expect(q.dequeue()).toBe(3);
+    expect(PriorityQueue.from([1, 3, 2], max).dequeue()).toBe(3);
+  });
+
+  it('dequeue and peek on empty return undefined without notifying', () => {
+    const q = new PriorityQueue<number>();
+    const listener = vi.fn();
+    q.subscribe(listener);
+    expect(q.dequeue()).toBeUndefined();
+    expect(q.peek()).toBeUndefined();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('notifies once per enqueue and per successful dequeue', () => {
+    const q = new PriorityQueue<number>();
+    const listener = vi.fn();
+    q.subscribe(listener);
+    q.enqueue(1);
+    expect(listener).toHaveBeenCalledTimes(1);
+    q.dequeue();
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+
+  it('clear notifies once when non-empty and never when empty', () => {
+    const q = PriorityQueue.from([1, 2]);
+    const listener = vi.fn();
+    q.subscribe(listener);
+    q.clear();
+    expect(listener).toHaveBeenCalledTimes(1);
+    q.clear();
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(q.isEmpty()).toBe(true);
+  });
+
+  it('iterates all elements and fails fast on mutation', () => {
+    const q = PriorityQueue.from([3, 1, 2]);
+    expect(q.toArray().sort()).toEqual([1, 2, 3]);
+    const it = q[Symbol.iterator]();
+    it.next();
+    q.enqueue(0);
+    expect(() => it.next()).toThrow(ConcurrentModificationError);
+  });
+
+  it('reports the same compare count as BinaryHeap for the same pushes', () => {
+    const heapCount = vi.fn();
+    const heap = new BinaryHeap<number>();
+    attachProbe(heap, { count: heapCount });
+    [3, 1, 2].forEach((v) => heap.push(v));
+
+    const queueCount = vi.fn();
+    const q = new PriorityQueue<number>();
+    attachProbe(q, { count: queueCount });
+    [3, 1, 2].forEach((v) => q.enqueue(v));
+
+    expect(queueCount.mock.calls.length).toBeGreaterThan(0);
+    expect(queueCount.mock.calls.length).toBe(heapCount.mock.calls.length);
+  });
+
+  it('reports compares made by dequeue', () => {
+    const q = PriorityQueue.from([1, 2, 3]);
+    const count = vi.fn();
+    attachProbe(q, { count });
+    q.dequeue();
+    expect(count).toHaveBeenCalledWith('compare');
+  });
+});

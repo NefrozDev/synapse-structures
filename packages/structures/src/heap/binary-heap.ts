@@ -1,0 +1,109 @@
+import type { Collection } from '../core/collection';
+import { defaultCompare, type Comparator } from '../core/compare';
+import { Observable } from '../core/observable';
+
+/** Array-backed min-heap (the smallest element according to `compare` is on top). */
+export class BinaryHeap<T> extends Observable implements Collection<T> {
+  private items: T[] = [];
+
+  constructor(private readonly compare: Comparator<T> = defaultCompare as Comparator<T>) {
+    super();
+  }
+
+  /** Builds a heap in O(n) using bottom-up heapify. */
+  static from<T>(source: Iterable<T>, compare?: Comparator<T>): BinaryHeap<T> {
+    const heap = new BinaryHeap<T>(compare);
+    heap.items = [...source];
+    for (let i = (heap.items.length >> 1) - 1; i >= 0; i--) heap.siftDown(heap.items, i);
+    return heap;
+  }
+
+  get size(): number {
+    return this.items.length;
+  }
+
+  isEmpty(): boolean {
+    return this.items.length === 0;
+  }
+
+  push(value: T): void {
+    this.items.push(value);
+    this.siftUp(this.items, this.items.length - 1);
+    this.notify();
+  }
+
+  pop(): T | undefined {
+    if (this.items.length === 0) return undefined;
+    const top = this.extractTop(this.items);
+    this.notify();
+    return top;
+  }
+
+  peek(): T | undefined {
+    return this.items[0];
+  }
+
+  clear(): void {
+    if (this.items.length === 0) return;
+    this.items = [];
+    this.notify();
+  }
+
+  /** Returns the elements in ascending order without modifying the heap. */
+  toSortedArray(): T[] {
+    const copy = [...this.items];
+    const sorted: T[] = [];
+    while (copy.length > 0) sorted.push(this.extractTop(copy));
+    return sorted;
+  }
+
+  /** Heap order, not sorted order. */
+  toArray(): T[] {
+    return [...this];
+  }
+
+  [Symbol.iterator](): Iterator<T> {
+    return this.guard([...this.items]);
+  }
+
+  // Removes the root of `heap` (a heap-ordered array) and restores the invariant.
+  private extractTop(heap: T[]): T {
+    const top = heap[0] as T;
+    const last = heap.pop() as T;
+    if (heap.length > 0) {
+      heap[0] = last;
+      this.siftDown(heap, 0);
+    }
+    return top;
+  }
+
+  private siftUp(heap: T[], from: number): void {
+    let i = from;
+    const value = heap[i] as T;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      const parentValue = heap[parent] as T;
+      if (this.cmp(this.compare, value, parentValue) >= 0) break;
+      heap[i] = parentValue;
+      i = parent;
+    }
+    heap[i] = value;
+  }
+
+  private siftDown(heap: T[], from: number): void {
+    const n = heap.length;
+    let i = from;
+    const value = heap[i] as T;
+    for (;;) {
+      let child = 2 * i + 1;
+      if (child >= n) break;
+      if (child + 1 < n && this.cmp(this.compare, heap[child + 1] as T, heap[child] as T) < 0) {
+        child++;
+      }
+      if (this.cmp(this.compare, heap[child] as T, value) >= 0) break;
+      heap[i] = heap[child] as T;
+      i = child;
+    }
+    heap[i] = value;
+  }
+}
