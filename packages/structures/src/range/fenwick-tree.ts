@@ -1,0 +1,95 @@
+import { Observable } from '../core/observable';
+
+/** Fixed-size Fenwick (binary indexed) tree for point updates and prefix/range sums. */
+export class FenwickTree extends Observable implements Iterable<number> {
+  private readonly n: number;
+  // 1-based: tree[j] holds the sum of the (j & -j) elements ending at j.
+  private readonly tree: number[];
+
+  constructor(sizeOrValues: number | readonly number[]) {
+    super();
+    if (typeof sizeOrValues === 'number') {
+      if (!Number.isInteger(sizeOrValues) || sizeOrValues < 0) {
+        throw new RangeError(`Invalid size ${sizeOrValues}`);
+      }
+      this.n = sizeOrValues;
+      this.tree = new Array<number>(this.n + 1).fill(0);
+      return;
+    }
+    this.n = sizeOrValues.length;
+    this.tree = new Array<number>(this.n + 1).fill(0);
+    // O(n) build: push each node's total into its parent.
+    for (let j = 1; j <= this.n; j++) {
+      this.tree[j] = (this.tree[j] ?? 0) + (sizeOrValues[j - 1] as number);
+      const parent = j + (j & -j);
+      if (parent <= this.n)
+        this.tree[parent] = (this.tree[parent] ?? 0) + (this.tree[j] as number);
+    }
+  }
+
+  get size(): number {
+    return this.n;
+  }
+
+  add(i: number, delta: number): void {
+    this.checkIndex(i);
+    if (delta === 0) return;
+    // `j & -j` isolates the lowest set bit: the step to the next node covering this index.
+    for (let j = i + 1; j <= this.n; j += j & -j) {
+      this.probe?.count('visit');
+      this.tree[j] = (this.tree[j] as number) + delta;
+    }
+    this.notify();
+  }
+
+  /** Sum of the elements `[0, i]`, inclusive. */
+  prefixSum(i: number): number {
+    this.checkIndex(i);
+    return this.sumFirst(i + 1);
+  }
+
+  /** Sum of the elements in the half-open range `[start, end)`. */
+  rangeSum(start: number, end: number): number {
+    if (
+      !Number.isInteger(start) ||
+      !Number.isInteger(end) ||
+      start < 0 ||
+      end > this.n ||
+      start > end
+    ) {
+      throw new RangeError(
+        `Invalid range [${start}, ${end}) for size ${this.n}`,
+      );
+    }
+    return this.sumFirst(end) - this.sumFirst(start);
+  }
+
+  get(i: number): number {
+    this.checkIndex(i);
+    return this.rangeSum(i, i + 1);
+  }
+
+  [Symbol.iterator](): Iterator<number> {
+    return this.guard(this.items());
+  }
+
+  private *items(): Generator<number> {
+    for (let i = 0; i < this.n; i++) yield this.rangeSum(i, i + 1);
+  }
+
+  /** Sum of the first `count` elements. */
+  private sumFirst(count: number): number {
+    let total = 0;
+    for (let j = count; j > 0; j -= j & -j) {
+      this.probe?.count('visit');
+      total += this.tree[j] as number;
+    }
+    return total;
+  }
+
+  private checkIndex(i: number): void {
+    if (!Number.isInteger(i) || i < 0 || i >= this.n) {
+      throw new RangeError(`Index ${i} out of range for size ${this.n}`);
+    }
+  }
+}

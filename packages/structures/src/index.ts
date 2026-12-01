@@ -14,3 +14,5 @@ export { PriorityQueue } from './heap/priority-queue';
 export { BinarySearchTree } from './tree/binary-search-tree';
 export { AVLTree } from './tree/avl-tree';
 export { Trie } from './tree/trie';
+export { SegmentTree } from './range/segment-tree';
+export { FenwickTree } from './range/fenwick-tree';
