@@ -1,0 +1,24 @@
+{
+  "name": "@synapse-engineering/structures-angular",
+  "version": "0.1.0",
+  "description": "Angular signals layer for @synapse-engineering/structures",
+  "license": "MIT",
+  "author": "Steven De Moor (Synapse Engineering)",
+  "keywords": [
+    "angular",
+    "signals",
+    "data-structures"
+  ],
+  "peerDependencies": {
+    "@angular/core": "^22.0.0",
+    "@synapse-engineering/structures": "^0.1.0"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

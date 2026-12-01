@@ -1,0 +1,49 @@
+{
+  "name": "@synapse-engineering/structures",
+  "version": "0.1.0",
+  "description": "Zero-dependency data structures for TypeScript",
+  "license": "MIT",
+  "author": "Steven De Moor (Synapse Engineering)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@synapse-engineering/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "nx": {
+    "name": "structures",
+    "targets": {
+      "build": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "inputs": [
+          "production",
+          "^production"
+        ],
+        "outputs": [
+          "{projectRoot}/dist"
+        ],
+        "options": {
+          "command": "tsup",
+          "cwd": "{projectRoot}"
+        }
+      }
+    }
+  }
+}
