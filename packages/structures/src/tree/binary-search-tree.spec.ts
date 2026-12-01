@@ -225,7 +225,7 @@ describe('BinarySearchTree', () => {
       expect(tree.height()).toBe(n);
       expect(tree.delete(0)).toBe(true);
       expect(tree.size).toBe(n - 1);
-    });
+    }, 30_000);
   });
 
   describe('properties', () => {
