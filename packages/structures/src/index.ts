@@ -7,3 +7,5 @@ export { ConcurrentModificationError, GraphError } from './core/errors';
 export { Deque } from './linear/deque';
 export { Queue } from './linear/queue';
 export { Stack } from './linear/stack';
+export { LinkedList } from './linear/linked-list';
+export { DoublyLinkedList } from './linear/doubly-linked-list';
