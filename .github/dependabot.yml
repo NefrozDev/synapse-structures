@@ -37,6 +37,10 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: '@nx/*'
         update-types: [version-update:semver-major]
+      # Node types must match the oldest supported runtime (engines: node >=22.22): newer
+      # majors would type-check APIs that crash on Node 22/24. Bump them with the engines range.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
