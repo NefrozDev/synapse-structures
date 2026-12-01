@@ -153,7 +153,7 @@ cache.destroy();
 
 ## API reference
 
-The full API is generated with [TypeDoc](https://typedoc.org). From the repository root, run `npx nx run structures:docs`: the HTML ends up in `dist/docs`.
+The full API is online at <https://nefrozdev.github.io/synapse-structures/>, generated with [TypeDoc](https://typedoc.org) from the `main` branch. To build it locally, run `npx nx run structures:docs` from the repository root: the HTML ends up in `dist/docs`.
 
 ## License
 

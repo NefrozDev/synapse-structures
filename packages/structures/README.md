@@ -398,7 +398,7 @@ Options: `runs` (measured runs, default 5), `warmup` (unmeasured runs, default 1
 
 ## API reference
 
-The full API is generated with [TypeDoc](https://typedoc.org). From the repository root:
+The full API is online at <https://nefrozdev.github.io/synapse-structures/>, generated with [TypeDoc](https://typedoc.org) from the `main` branch. To build it locally, from the repository root:
 
 ```sh
 npx nx run structures:docs

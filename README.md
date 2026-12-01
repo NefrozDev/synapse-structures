@@ -55,7 +55,7 @@ In Angular, `reactive(new Queue<string>())` gives you `size()` and `items()` sig
 
 - [Core package: install, conventions, complexity tables, graphs, metrics](packages/structures/README.md)
 - [Angular package: `reactive()`, destroy contract](packages/structures-angular/README.md)
-- API reference: `npx nx run structures:docs`, then open `dist/docs/index.html`
+- [API reference](https://nefrozdev.github.io/synapse-structures/) (TypeDoc, built from `main`; locally: `npx nx run structures:docs`, then open `dist/docs/index.html`)
 - [Design spec](docs/superpowers/specs/2026-12-01-synapse-structures-design.md)
 
 ## Development
