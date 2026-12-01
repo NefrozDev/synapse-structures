@@ -46,9 +46,7 @@ export function reactive<S extends Observable>(
   options: ReactiveOptions = {},
 ): Reactive<S> {
   const versionState = signal(0);
-  let unsubscribe: (() => void) | undefined = structure.subscribe(() =>
-    versionState.update((v) => v + 1),
-  );
+  let unsubscribe: (() => void) | undefined;
 
   const select = <R>(
     fn: (s: S) => R,
@@ -89,8 +87,11 @@ export function reactive<S extends Observable>(
     destroy,
   };
 
+  // Register before subscribing: onDestroy throws on an already destroyed ref,
+  // and that must not leave a listener subscribed.
   const destroyRef = options.destroyRef ?? ambientDestroyRef();
   destroyRef?.onDestroy(destroy);
+  unsubscribe = structure.subscribe(() => versionState.update((v) => v + 1));
 
   return result as unknown as Reactive<S>;
 }

@@ -198,6 +198,20 @@ describe('reactive()', () => {
     expect(r.version()).toBe(1);
   });
 
+  it('leaves no listener subscribed when the destroyRef is already destroyed', () => {
+    const stack = new Stack<number>();
+    const subscribe = vi.spyOn(stack, 'subscribe');
+    const ref = new FakeDestroyRef();
+    // Angular throws from onDestroy when the ref is already destroyed.
+    vi.spyOn(ref, 'onDestroy').mockImplementation(() => {
+      throw new Error('already destroyed');
+    });
+    expect(() => reactive(stack, { destroyRef: ref })).toThrow(
+      'already destroyed',
+    );
+    expect(subscribe).not.toHaveBeenCalled();
+  });
+
   it('prefers the destroyRef option over the ambient one', () => {
     const injector = TestBed.inject(Injector);
     const ambientSpy = vi.spyOn(injector.get(DestroyRef), 'onDestroy');
