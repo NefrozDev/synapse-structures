@@ -1,5 +1,5 @@
 /**
- * Guards the published entry points. Node resolves `exports` conditions in key order and picks
+ * Guards what the published packages contain. Node resolves `exports` conditions in key order and picks
  * the first match, so `types` must come first (for TypeScript) and `default` last: an
  * `import`-only map makes `require()` fail with ERR_PACKAGE_PATH_NOT_EXPORTED, even though
  * Node >= 22 can `require()` an ES module.
@@ -11,12 +11,11 @@ interface Manifest {
   exports: Record<string, string | Record<string, string>>;
 }
 
-const manifest = JSON.parse(
-  readFileSync(
-    fileURLToPath(new URL('../package.json', import.meta.url)),
-    'utf8',
-  ),
-) as Manifest;
+// Paths are relative to this file's folder (packages/structures/src).
+const read = (path: string): string =>
+  readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
+
+const manifest = JSON.parse(read('../package.json')) as Manifest;
 
 const entries = Object.entries(manifest.exports).filter(
   (entry): entry is [string, Record<string, string>] =>
@@ -38,6 +37,19 @@ describe('package.json exports', () => {
       expect(keys.at(-1)).toBe('default');
       expect(conditions['default']).toMatch(/^\.\/dist\/.+\.js$/);
       expect(conditions['types']).toMatch(/^\.\/dist\/.+\.d\.ts$/);
+    },
+  );
+});
+
+describe('LICENSE', () => {
+  // npm always packs a LICENSE found at the package root, and ng-packagr copies it from the
+  // project root (it refuses assets outside it), so each package keeps a copy of the root file.
+  it.each(['../LICENSE', '../../structures-angular/LICENSE'])(
+    '%s is an identical copy of the repository LICENSE',
+    (copy) => {
+      const root = read('../../../LICENSE');
+      expect(root).toMatch(/^MIT License/);
+      expect(read(copy)).toBe(root);
     },
   );
 });
