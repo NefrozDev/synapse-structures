@@ -100,8 +100,8 @@ Things the workflow relies on:
 One-time checklist before the first release:
 
 - [ ] Create the public GitHub repository and push `main`.
-- [ ] Add `repository` (`{ "type": "git", "url": "git+https://github.com/<owner>/synapse-structures.git", "directory": "packages/<name>" }`), `homepage` and `bugs` to both `packages/*/package.json`. npm provenance rejects a package whose `repository.url` does not match the repository that built it; the release workflow fails fast if it is missing.
-- [ ] TODO: restore TypeDoc source links once the remote exists. Replace `disableSources` in `typedoc.json` with `"sourceLinkTemplate": "https://github.com/<owner>/synapse-structures/blob/{gitRevision}/{path}#L{line}"` (and re-enable `disableGit` only if needed).
+- [x] Add `repository`, `homepage` and `bugs` to both `packages/*/package.json`. npm provenance rejects a package whose `repository.url` does not match the repository that built it (`git+https://github.com/NefrozDev/synapse-structures.git`); the release workflow fails fast if it is missing. Update them if the repository moves.
+- [x] Restore TypeDoc source links (`sourceLinkTemplate` in `typedoc.json`).
 - [ ] On npmjs.com, configure a trusted publisher for each package (`@synapse-engineering/structures` and `@synapse-engineering/structures-angular`): owner and repository, workflow file `release.yml`, no environment.
 - [ ] For the very first release (no tags yet), start the workflow with `first-release` ticked: it publishes both packages at 0.1.0. If npm only lets you configure a trusted publisher for an existing package, publish 0.1.0 once by hand, then tag `structures@0.1.0` and `structures-angular@0.1.0` on that commit and use the normal workflow from then on.
 

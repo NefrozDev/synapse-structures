@@ -4,6 +4,15 @@
   "description": "Zero-dependency data structures for TypeScript",
   "license": "MIT",
   "author": "Steven De Moor (Synapse Engineering)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NefrozDev/synapse-structures.git",
+    "directory": "packages/structures"
+  },
+  "homepage": "https://github.com/NefrozDev/synapse-structures/tree/main/packages/structures#readme",
+  "bugs": {
+    "url": "https://github.com/NefrozDev/synapse-structures/issues"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

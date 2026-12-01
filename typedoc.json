@@ -31,7 +31,6 @@
     "@synapse-engineering/structures",
     "@synapse-engineering/structures-angular"
   ],
-  "disableGit": true,
-  "disableSources": true,
+  "sourceLinkTemplate": "https://github.com/NefrozDev/synapse-structures/blob/{gitRevision}/{path}#L{line}",
   "treatWarningsAsErrors": true
 }
