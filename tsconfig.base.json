@@ -16,10 +16,13 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "customConditions": ["@synapse-engineering/source"],
     "noUncheckedSideEffectImports": false,
     "types": ["*"],
     "paths": {
+      "@synapse-engineering/structures": ["./packages/structures/src/index.ts"],
+      "@synapse-engineering/structures/metrics": [
+        "./packages/structures/src/metrics/index.ts"
+      ],
       "@synapse-engineering/structures-angular": [
         "./packages/structures-angular/src/index.ts"
       ]

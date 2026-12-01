@@ -60,6 +60,7 @@ The core package enforces **90 % line and branch coverage**: the build fails bel
 - Traversals are iterative generators. Nothing recurses over user-sized data.
 - Reading from an empty structure, or reading or removing at an out-of-range index (`at`, `removeAt`), returns `undefined`. Other invalid arguments throw `RangeError` or a library error class.
 - Every export needs a TSDoc comment: `nx run structures:docs` fails on undocumented exports.
+- `packages/structures/package.json` is published as is, so it holds no workspace-only settings (no custom export condition pointing at `src/`). Inside the workspace, TypeScript (and any tool that reads its `paths`) maps `@synapse-engineering/structures` and its `/metrics` entry to their sources through `paths` in `tsconfig.base.json`; plain Node resolves the package to its built `dist/`, which Nx builds first (`dependsOn: ["^build"]`).
 - README examples are tested: every `ts` block of a package README must also appear, verbatim, in that package's `readme.spec.ts`. Change both together, or the spec fails.
 - Code, comments and commit messages are in English. Comment only what the code cannot say (a non-obvious choice, an invariant).
 

@@ -1,13 +1,16 @@
 /**
- * Guards what the published packages contain. Node resolves `exports` conditions in key order and picks
- * the first match, so `types` must come first (for TypeScript) and `default` last: an
+ * Guards what the published packages contain. Node resolves `exports` conditions in key order
+ * and picks the first match, so `types` must come first (for TypeScript) and `default` last: an
  * `import`-only map makes `require()` fail with ERR_PACKAGE_PATH_NOT_EXPORTED, even though
- * Node >= 22 can `require()` an ES module.
+ * Node >= 22 can `require()` an ES module. The manifest in the repository is the published one,
+ * so it must not carry workspace-only conditions: the workspace maps the package names to
+ * their sources with `paths` in tsconfig.base.json instead.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 interface Manifest {
+  files: string[];
   exports: Record<string, string | Record<string, string>>;
 }
 
@@ -23,6 +26,19 @@ const entries = Object.entries(manifest.exports).filter(
 );
 
 describe('package.json exports', () => {
+  it('only points at files the package ships', () => {
+    expect(manifest.files).toEqual(['dist']);
+    const targets = Object.values(manifest.exports).flatMap((target) =>
+      typeof target === 'string' ? [target] : Object.values(target),
+    );
+    expect(
+      targets.filter(
+        (target) =>
+          !target.startsWith('./dist/') && target !== './package.json',
+      ),
+    ).toEqual([]);
+  });
+
   it('declares the main and metrics entry points', () => {
     expect(entries.map(([path]) => path)).toEqual(['.', './metrics']);
   });
@@ -30,11 +46,8 @@ describe('package.json exports', () => {
   it.each(entries)(
     '%s resolves for both import and require: types first, default last',
     (_, conditions) => {
-      const keys = Object.keys(conditions);
-      expect(
-        keys.filter((key) => key !== '@synapse-engineering/source'),
-      ).toEqual(['types', 'default']);
-      expect(keys.at(-1)).toBe('default');
+      // Exactly these two: no workspace-only condition pointing at src/, which is not shipped.
+      expect(Object.keys(conditions)).toEqual(['types', 'default']);
       expect(conditions['default']).toMatch(/^\.\/dist\/.+\.js$/);
       expect(conditions['types']).toMatch(/^\.\/dist\/.+\.d\.ts$/);
     },
