@@ -24,6 +24,8 @@ concurrency:
 
 jobs:
   release:
+    # Release only from main, whose commits CI has already checked (see CONTRIBUTING.md).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -35,7 +37,12 @@ jobs:
           cache: npm
           registry-url: https://registry.npmjs.org
       - run: node scripts/check-release-metadata.mjs
-      - run: npm ci
+      # No dependency lifecycle script may run in the job that can publish (OIDC token).
+      # Nothing needs one: native tools ship prebuilt binaries as optional dependencies.
+      - run: npm ci --ignore-scripts
+      # Last gate on the exact commit released; the full check set (format, typecheck, docs)
+      # is CI's job on main. nx release builds both packages itself (preVersionCommand).
+      - run: npx nx run-many -t lint test
       - name: Configure git identity
         run: |
           git config user.name "github-actions[bot]"
