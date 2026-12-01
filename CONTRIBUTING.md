@@ -89,7 +89,13 @@ A change to the public API of a released version needs a discussion first.
 
 ## Releasing (maintainer)
 
-Releases are manual: run the **Release** workflow from the Actions tab. It builds both packages, then runs `nx release` (conventional commits, independent versions, one changelog and GitHub release per package, tags `<project>@<version>`) and publishes to npm with trusted publishing (OIDC) and provenance. No npm token is stored in the repository. Run it with `dry-run` first (the default).
+Releases are manual: run the **Release** workflow from the Actions tab, on `main` (the job is skipped on any other branch). It installs with `npm ci --ignore-scripts`, re-runs lint and tests, builds both packages, then runs `nx release` (conventional commits, independent versions, one changelog and GitHub release per package, tags `<project>@<version>`) and publishes to npm with trusted publishing (OIDC) and provenance. No npm token is stored in the repository. Run it with `dry-run` first (the default).
+
+Things the workflow relies on:
+
+- **CI has passed on the `main` commit you release.** The release job only re-runs lint and tests; formatting, type checks, the TypeDoc build and the coverage gate are checked by CI on `main`. Wait for that run to be green before starting a release.
+- **The release commit can be pushed to `main`.** `nx release` commits the version bumps and changelogs, then pushes that commit and its tags with the workflow's `GITHUB_TOKEN`. If `main` is protected (required reviews or status checks), allow that push: add `github-actions[bot]` (or the GitHub Actions app) to the bypass list of the branch protection rule or ruleset, or the push is rejected and the release fails.
+- **The `repository` fields exist, even for a dry run.** `scripts/check-release-metadata.mjs` runs before anything else, dry run included, and stops the workflow when a package has no `repository.url` (see the checklist below).
 
 One-time checklist before the first release:
 
