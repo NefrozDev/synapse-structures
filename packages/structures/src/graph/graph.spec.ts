@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { ConcurrentModificationError, GraphError } from '../core/errors';
 import { attachProbe, type ProbeEvent } from '../core/probe';
-import { adjacencyOf, Graph } from './graph';
+import { Graph } from './graph';
 
 /** A-B, A-C, B-D, C-D, D-E */
 function fixture(directed = false): Graph<string> {
@@ -338,17 +338,6 @@ describe('Graph', () => {
       for (const gen of gens) {
         expect(() => gen.next()).toThrow(ConcurrentModificationError);
       }
-    });
-  });
-
-  describe('internal accessor', () => {
-    it('adjacencyOf exposes the out-adjacency for sibling modules', () => {
-      const g = new Graph<string, number>({ directed: true });
-      g.addEdge('a', 'b', 4);
-      const adj = adjacencyOf(g);
-      expect([...adj.keys()]).toEqual(['a', 'b']);
-      expect(adj.get('a')?.get('b')).toBe(4);
-      expect(adj.get('b')?.size).toBe(0);
     });
   });
 

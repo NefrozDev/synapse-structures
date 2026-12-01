@@ -315,13 +315,3 @@ export class Graph<K, E = undefined>
     }
   }
 }
-
-/**
- * Package-internal (not exported from the entry point): read-only view of the out-adjacency
- * for sibling modules such as graph algorithms. Does not guard against concurrent mutation.
- */
-export function adjacencyOf<K, E>(
-  graph: Graph<K, E>,
-): ReadonlyMap<K, ReadonlyMap<K, E>> {
-  return (graph as unknown as { adjacency: Map<K, Map<K, E>> }).adjacency;
-}
