@@ -152,6 +152,67 @@ describe('BinarySearchTree', () => {
     });
   });
 
+  describe('range', () => {
+    // 8(3(1, 6(4, 7)), 10(-, 14(13, -)))
+    const tree = build(FIXED);
+
+    it('yields low <= e < high in ascending order (half-open)', () => {
+      expect([...tree.range(4, 10)]).toEqual([4, 6, 7, 8]);
+      expect([...tree.range(2, 4)]).toEqual([3]);
+      expect([...tree.range(5, 13)]).toEqual([6, 7, 8, 10]);
+      expect([...tree.range(-100, 100)]).toEqual(tree.toArray());
+    });
+
+    it('is empty when nothing falls in the range, or when low equals high', () => {
+      expect([...tree.range(15, 20)]).toEqual([]);
+      expect([...tree.range(-5, 1)]).toEqual([]);
+      expect([...tree.range(11, 13)]).toEqual([]);
+      expect([...tree.range(7, 7)]).toEqual([]);
+      expect([...new BinarySearchTree<number>().range(0, 10)]).toEqual([]);
+    });
+
+    it('throws RangeError at call time when low sorts after high', () => {
+      expect(() => tree.range(10, 4)).toThrow(RangeError);
+    });
+
+    it('follows the comparator, not the natural order', () => {
+      const desc = new BinarySearchTree<number>((a, b) => b - a);
+      for (const v of FIXED) desc.add(v);
+      expect([...desc.range(10, 4)]).toEqual([10, 8, 7, 6]);
+      expect(() => desc.range(4, 10)).toThrow(RangeError);
+    });
+
+    it('is lazy: break stops the walk and later comparator calls', () => {
+      const compare = vi.fn((a: number, b: number) => a - b);
+      const t = new BinarySearchTree<number>(compare);
+      for (const v of FIXED) t.add(v);
+      compare.mockClear();
+      const gen = t.range(1, 100);
+      expect(compare).toHaveBeenCalledTimes(1); // the low/high check only
+      for (const v of gen) {
+        if (v === 1) break;
+      }
+      const afterBreak = compare.mock.calls.length;
+      expect(afterBreak).toBeLessThan(10);
+      expect(compare).toHaveBeenCalledTimes(afterBreak);
+    });
+
+    it('fails fast after a mutation, captured when called', () => {
+      const t = build(FIXED);
+      const gen = t.range(1, 100);
+      t.add(100);
+      expect(() => gen.next()).toThrow(ConcurrentModificationError);
+    });
+
+    it('does not notify listeners', () => {
+      const t = build(FIXED);
+      const listener = vi.fn();
+      t.subscribe(listener);
+      expect([...t.range(1, 100)]).toHaveLength(FIXED.length);
+      expect(listener).not.toHaveBeenCalled();
+    });
+  });
+
   describe('generators', () => {
     it('are lazy: traversals never call the comparator and break stops early', () => {
       const compare = vi.fn((a: number, b: number) => a - b);
@@ -235,6 +296,16 @@ describe('BinarySearchTree', () => {
       expect(new BinarySearchTree<number>().min()).toBeUndefined();
     });
 
+    it('range expands each node at most once and skips subtrees outside the bounds', () => {
+      // 8(3(1, 6(4, 7)), 10(-, 14(13, -)))
+      const tree = build(FIXED);
+      const counts = probed(tree);
+      expect([...tree.range(4, 8)]).toEqual([4, 6, 7]);
+      // Expanded: 8, 3, 6, 4, 7. Skipped: 1 (left of 3, below low) and the subtree of 10.
+      // Compares: 1 bounds check, 5 against low while descending, 4 against high (4, 6, 7, 8).
+      expect(counts).toEqual({ visit: 5, compare: 10 });
+    });
+
     it('counts the descent of add and delete, including the successor search', () => {
       const tree = build(FIXED);
       const counts = probed(tree);
@@ -259,6 +330,7 @@ describe('BinarySearchTree', () => {
       expect([...tree.postOrder()]).toHaveLength(n);
       expect([...tree.levelOrder()]).toHaveLength(n);
       expect(tree.height()).toBe(n);
+      expect([...tree.range(n - 100, n)]).toHaveLength(100);
       expect(tree.delete(0)).toBe(true);
       expect(tree.size).toBe(n - 1);
     }, 30_000);
@@ -273,6 +345,21 @@ describe('BinarySearchTree', () => {
           expect([...tree]).toEqual(expected);
           expect(tree.size).toBe(expected.length);
         }),
+      );
+    });
+    it('range equals filtering the sorted elements by low <= e < high', () => {
+      fc.assert(
+        fc.property(
+          fc.array(fc.integer({ min: -50, max: 50 })),
+          fc.integer({ min: -60, max: 60 }),
+          fc.integer({ min: -60, max: 60 }),
+          (values, a, b) => {
+            const [low, high] = a <= b ? [a, b] : [b, a];
+            const tree = build(values);
+            const expected = [...tree].filter((v) => v >= low && v < high);
+            expect([...tree.range(low, high)]).toEqual(expected);
+          },
+        ),
       );
     });
     it('deleting a random subset leaves the sorted remainder', () => {

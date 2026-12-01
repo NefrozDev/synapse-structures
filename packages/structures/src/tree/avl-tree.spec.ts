@@ -95,6 +95,18 @@ describe('AVLTree', () => {
       expect(tree.size).toBe(n);
       expect(tree.height()).toBeLessThanOrEqual(1.45 * Math.log2(n + 2));
       tree.__checkInvariants();
+
+      // A small range only expands O(log n + k) nodes, not the whole tree.
+      let visits = 0;
+      attachProbe(tree, {
+        count: (e, by = 1) => {
+          if (e === 'visit') visits += by;
+        },
+      });
+      expect([...tree.range(50_000, 50_010)]).toEqual(
+        Array.from({ length: 10 }, (_, i) => 50_000 + i),
+      );
+      expect(visits).toBeLessThanOrEqual(2 * tree.height() + 10);
     }, 30_000);
   });
 
@@ -293,6 +305,37 @@ describe('AVLTree', () => {
           expect([...tree]).toEqual(expected);
           expect(tree.size).toBe(expected.length);
         }),
+      );
+    });
+    it('range matches a sorted-set model after random add/delete sequences', () => {
+      const op = fc.record({
+        add: fc.boolean(),
+        value: fc.integer({ min: -50, max: 50 }),
+      });
+      fc.assert(
+        fc.property(
+          fc.array(op, { maxLength: 200 }),
+          fc.integer({ min: -60, max: 60 }),
+          fc.integer({ min: -60, max: 60 }),
+          (ops, a, b) => {
+            const [low, high] = a <= b ? [a, b] : [b, a];
+            const tree = new AVLTree<number>();
+            const model = new Set<number>();
+            for (const { add, value } of ops) {
+              if (add) {
+                tree.add(value);
+                model.add(value);
+              } else {
+                tree.delete(value);
+                model.delete(value);
+              }
+            }
+            const expected = [...model]
+              .filter((v) => v >= low && v < high)
+              .sort(num);
+            expect([...tree.range(low, high)]).toEqual(expected);
+          },
+        ),
       );
     });
     it('floor and ceiling match a sorted array model (AVL and BST)', () => {

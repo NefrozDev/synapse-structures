@@ -131,15 +131,17 @@ Both are min-heaps: the smallest element according to the comparator comes out f
 
 ### Trees
 
-`BinarySearchTree` and `AVLTree` are **sorted sets**: `add` returns `false` when an equal element (per the comparator) is already there. `h` is the tree height.
+`BinarySearchTree` and `AVLTree` are **sorted sets**: `add` returns `false` when an equal element (per the comparator) is already there. `range(low, high)` lazily yields the elements with `low <= e < high` in order, skipping the subtrees outside the bounds; it throws `RangeError` when `low` sorts after `high`. `h` is the tree height and `k` the number of elements yielded.
 
 | Structure                           | Operation                                                   | Time                                                                        |
 | ----------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `BinarySearchTree<T>` (unbalanced)  | `add`, `delete`, `has`, `floor`, `ceiling`, `min`, `max`    | O(h): O(log n) on random input, **O(n) worst case** (sorted input)          |
+|                                     | `range(low, high)`                                          | O(h + k)                                                                    |
 |                                     | `height()`                                                  | O(n)                                                                        |
 |                                     | `from()`                                                    | O(n h)                                                                      |
 |                                     | `clear`                                                     | O(1)                                                                        |
 | `AVLTree<T>` (self-balancing)       | `add`, `delete`, `has`, `floor`, `ceiling`, `min`, `max`    | O(log n)                                                                    |
+|                                     | `range(low, high)`                                          | O(log n + k)                                                                |
 |                                     | `height()`                                                  | O(1)                                                                        |
 |                                     | `from()`                                                    | O(n log n)                                                                  |
 |                                     | `clear`                                                     | O(1)                                                                        |
@@ -321,7 +323,7 @@ The `/metrics` entry answers "which structure suits my task?" with measurements.
 The `visit` rule in detail, the same for every structure:
 
 - **Traversals count each node or vertex they yield**: the tree orders (`inOrder`, `preOrder`, `postOrder`, `levelOrder`, so also the default iteration of `BinarySearchTree` and `AVLTree`), `Trie` iteration and `withPrefix` (one visit per expanded trie node), and `Graph#dfs` and `Graph#bfs`.
-- **Searches and algorithms count each node or vertex they expand**, that is, whose value, children or neighbors they examine: tree lookups (`has`, `floor`, `ceiling`, `min`, `max`, and the descents of `add` and `delete`), `Trie` walks, linked-list walks (`at`, `indexOf`, `remove`, `insertAt`, `removeAt`), `UnionFind` parent chains, the segment and Fenwick tree nodes that updates and queries touch, and the graph algorithms (`hasCycle`, `topologicalSort`, `connectedComponents`, `shortestPath`, `dijkstra`).
+- **Searches and algorithms count each node or vertex they expand**, that is, whose value, children or neighbors they examine: tree lookups (`has`, `floor`, `ceiling`, `min`, `max`, `range`, and the descents of `add` and `delete`), `Trie` walks, linked-list walks (`at`, `indexOf`, `remove`, `insertAt`, `removeAt`), `UnionFind` parent chains, the segment and Fenwick tree nodes that updates and queries touch, and the graph algorithms (`hasCycle`, `topologicalSort`, `connectedComponents`, `shortestPath`, `dijkstra`).
 - **Plain iteration does not count**: the default iteration of the sequences, heaps, `LRUCache`, `UnionFind` and the range trees, and `Graph#vertices`, `Graph#edges`, `Graph#neighbors` and the default `Graph` iteration. These only read storage in order; nothing is searched.
 
 JavaScript timers are noisy, so treat milliseconds as a rough indication and compare counters first.

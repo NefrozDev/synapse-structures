@@ -114,6 +114,20 @@ export abstract class BinaryTreeBase<T, N extends ValueNode<T, N>>
     return best?.value;
   }
 
+  /**
+   * Lazily yields, in ascending order, the elements `e` with `low <= e < high` (half-open, like
+   * `SegmentTree`). Subtrees outside the range are skipped: O(h + k) for `k` yielded elements,
+   * so O(log n + k) on an `AVLTree`. Throws {@link ConcurrentModificationError} if the tree
+   * changes meanwhile.
+   * @throws RangeError when `low` sorts after `high`, checked at call time.
+   */
+  range(low: T, high: T): Generator<T> {
+    if (this.cmp(this.compare, low, high) > 0) {
+      throw new RangeError('range: low must not sort after high');
+    }
+    return this.guard(this.rangeValues(low, high));
+  }
+
   /** Number of nodes on the longest root-to-leaf path: 0 when empty, 1 for a single node. */
   abstract height(): number;
 
@@ -173,6 +187,29 @@ export abstract class BinaryTreeBase<T, N extends ValueNode<T, N>>
       node = next;
     }
     return undefined;
+  }
+
+  // In-order walk pruned by the bounds: a node below `low` is skipped with its left subtree, and
+  // the walk stops at the first node >= `high`. Each node is expanded (one `visit`) at most once.
+  private *rangeValues(low: T, high: T): Generator<T> {
+    const stack: N[] = [];
+    let current = this.root;
+    while (current || stack.length > 0) {
+      while (current) {
+        this.probe?.count('visit');
+        if (this.cmp(this.compare, current.value, low) < 0) {
+          current = current.right;
+        } else {
+          stack.push(current);
+          current = current.left;
+        }
+      }
+      // Empty when the last descent only met nodes below `low`.
+      const node = stack.pop();
+      if (!node || this.cmp(this.compare, node.value, high) >= 0) return;
+      yield node.value;
+      current = node.right;
+    }
   }
 
   // Counts one `visit` per node actually pulled by the consumer.
