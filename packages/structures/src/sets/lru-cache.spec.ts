@@ -108,6 +108,54 @@ describe('LRUCache', () => {
     expect((caught as AggregateError).errors).toEqual([e1, e2]);
   });
 
+  it('flattens onEvict and several listener errors into one AggregateError', () => {
+    const evict = new Error('evict');
+    const l1 = new Error('listener 1');
+    const l2 = new Error('listener 2');
+    const c = new LRUCache<string, number>(1, {
+      onEvict: () => {
+        throw evict;
+      },
+    });
+    c.set('a', 1);
+    c.subscribe(() => {
+      throw l1;
+    });
+    c.subscribe(() => {
+      throw l2;
+    });
+    let caught: unknown;
+    try {
+      c.set('b', 2);
+    } catch (e) {
+      caught = e;
+    }
+    expect(caught).toBeInstanceOf(AggregateError);
+    expect((caught as AggregateError).errors).toEqual([evict, l1, l2]);
+    expect(c.toArray()).toEqual([['b', 2]]);
+  });
+
+  it('keeps an AggregateError thrown by a listener itself as one item', () => {
+    const own = new AggregateError([new Error('inner')], 'listener own');
+    const evict = new Error('evict');
+    const c = new LRUCache<string, number>(1, {
+      onEvict: () => {
+        throw evict;
+      },
+    });
+    c.set('a', 1);
+    c.subscribe(() => {
+      throw own;
+    });
+    let caught: unknown;
+    try {
+      c.set('b', 2);
+    } catch (e) {
+      caught = e;
+    }
+    expect((caught as AggregateError).errors).toEqual([evict, own]);
+  });
+
   it('a listener error alone propagates and the set is still applied', () => {
     const c = new LRUCache<string, number>(2);
     const boom = new Error('listener');

@@ -94,7 +94,7 @@ export class LRUCache<K, V> extends Observable implements Collection<[K, V]> {
    * least recently used entry. One notification per call, except a no-op: setting the most
    * recent key to the value it already holds (`Object.is`) is silent. If `onEvict` throws, the
    * cache is already consistent and listeners have run; its error is rethrown afterwards
-   * (together with any listener error, as an `AggregateError`).
+   * (together with any listener errors, as one flat `AggregateError`).
    */
   set(k: K, v: V): void {
     const existing = this.index.get(k);
@@ -168,11 +168,7 @@ export class LRUCache<K, V> extends Observable implements Collection<[K, V]> {
         errors.push(error);
       }
     }
-    try {
-      this.notify();
-    } catch (error) {
-      errors.push(error);
-    }
+    errors.push(...this.notifyCollectingErrors());
     if (errors.length === 1) throw errors[0];
     if (errors.length > 1)
       throw new AggregateError(errors, 'onEvict and listeners threw');

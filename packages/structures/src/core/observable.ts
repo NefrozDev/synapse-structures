@@ -34,6 +34,19 @@ export abstract class Observable {
 
   /** Bumps modCount, then runs every listener. Throws after all ran if any listener threw. */
   protected notify(): void {
+    const errors = this.notifyCollectingErrors();
+    if (errors.length === 1) throw errors[0];
+    if (errors.length > 1) {
+      throw new AggregateError(errors, `${errors.length} listeners threw`);
+    }
+  }
+
+  /**
+   * Like `notify()`, but returns the listener errors instead of throwing, so a subclass can
+   * report them together with its own errors in one flat `AggregateError`.
+   * @internal
+   */
+  protected notifyCollectingErrors(): unknown[] {
     this.modCount++;
     const errors: unknown[] = [];
     // Snapshot semantics: a listener unsubscribed by an earlier one in this pass still runs once.
@@ -45,10 +58,7 @@ export abstract class Observable {
         errors.push(error);
       }
     }
-    if (errors.length === 1) throw errors[0];
-    if (errors.length > 1) {
-      throw new AggregateError(errors, `${errors.length} listeners threw`);
-    }
+    return errors;
   }
 
   /** Calls `compare(a, b)` and reports one `compare` event to the probe, if any. */
