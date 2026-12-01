@@ -7,13 +7,17 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   AVLTree,
+  BinaryHeap,
   BinarySearchTree,
   ConcurrentModificationError,
+  Deque,
+  DoublyLinkedList,
   FenwickTree,
   Graph,
   LinkedList,
   LRUCache,
   PriorityQueue,
+  Queue,
   SegmentTree,
   Stack,
   Trie,
@@ -243,6 +247,56 @@ describe('README examples', () => {
     expect(bst?.counters.rotation).toBe(0);
     expect(avl?.counters.compare).toBeLessThan(bst?.counters.compare ?? 0);
     expect(logs).toHaveLength(1);
+  });
+});
+
+describe('README conventions', () => {
+  it('lists exactly the structures that have a static from(iterable)', () => {
+    const withFrom = {
+      Stack,
+      Queue,
+      Deque,
+      LinkedList,
+      DoublyLinkedList,
+      BinaryHeap,
+      PriorityQueue,
+      BinarySearchTree,
+      AVLTree,
+      Trie,
+      UnionFind,
+    };
+    for (const [name, type] of Object.entries(withFrom)) {
+      expect(type.from([]).size, name).toBe(0);
+    }
+    expect(LRUCache.from(2, [['a', 1]]).toArray()).toEqual([['a', 1]]);
+    for (const type of [Graph, SegmentTree, FenwickTree]) {
+      expect('from' in type, type.name).toBe(false);
+    }
+  });
+
+  it('documents out-of-range index reads as undefined, and insertAt as throwing', () => {
+    for (const list of [
+      Deque.from([1, 2]),
+      LinkedList.from([1, 2]),
+      DoublyLinkedList.from([1, 2]),
+    ]) {
+      for (const i of [2, -1, 0.5]) expect(list.at(i)).toBeUndefined();
+    }
+    for (const list of [
+      LinkedList.from([1, 2]),
+      DoublyLinkedList.from([1, 2]),
+    ]) {
+      const listener = vi.fn();
+      list.subscribe(listener);
+      for (const i of [2, -1, 0.5]) expect(list.removeAt(i)).toBeUndefined();
+      expect(listener).not.toHaveBeenCalled();
+      expect(() => list.insertAt(3, 0)).toThrow(RangeError);
+      expect(() => list.insertAt(-1, 0)).toThrow(RangeError);
+    }
+    expect(() => new SegmentTree([1], Math.min, Infinity).get(1)).toThrow(
+      RangeError,
+    );
+    expect(() => new FenwickTree([1]).get(-1)).toThrow(RangeError);
   });
 });
 
