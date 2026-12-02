@@ -26,7 +26,7 @@
   ],
   "peerDependencies": {
     "@angular/core": "^22.0.0",
-    "@synapse-engineering/structures": "^0.1.0"
+    "@synapse-engineering/structures": ">=0.1.0 <1.0.0"
   },
   "sideEffects": false,
   "engines": {

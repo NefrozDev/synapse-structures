@@ -95,6 +95,8 @@ Things the workflow relies on:
 
 - **CI has passed on the `main` commit you release.** The release job only re-runs lint and tests; formatting, type checks, the TypeDoc build and the coverage gate are checked by CI on `main`. Wait for that run to be green before starting a release.
 - **The release commit can be pushed to `main`.** `nx release` commits the version bumps and changelogs, then pushes that commit and its tags with the workflow's `GITHUB_TOKEN`. If `main` is protected (required reviews or status checks), allow that push: add `github-actions[bot]` (or the GitHub Actions app) to the bypass list of the branch protection rule or ruleset, or the push is rejected and the release fails.
+- **Version bumps follow plain SemVer, even in 0.x.** `adjustSemverBumpsForZeroMajorVersion` is off in `nx.json`: `fix` bumps the patch, `feat` the minor (0.1.2 → 0.2.0), and a breaking change (`feat!` or a `BREAKING CHANGE:` footer) the major, so it publishes 1.0.0. To keep a breaking change in 0.x, start the release from a terminal with an explicit version (`npx nx release 0.3.0`) instead of the workflow.
+- **The Angular package accepts any 0.x core.** Its peer range on `@synapse-engineering/structures` is `>=0.1.0 <1.0.0`, because a `^0.1.0` range would exclude 0.2.0. `nx release` keeps a range that still matches the new version and stops the release when it does not, so widen the range (for example to `>=0.1.0 <2.0.0` or `^1.0.0`) before releasing a new core major.
 - **The `repository` fields exist, even for a dry run.** `scripts/check-release-metadata.mjs` runs before anything else, dry run included, and stops the workflow when a package has no `repository.url` (see the checklist below).
 
 One-time checklist before the first release:

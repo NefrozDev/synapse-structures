@@ -53,6 +53,7 @@
     "projectsRelationship": "independent",
     "version": {
       "conventionalCommits": true,
+      "adjustSemverBumpsForZeroMajorVersion": false,
       "preVersionCommand": "npx nx run-many -t build -p structures structures-angular"
     },
     "changelog": {
