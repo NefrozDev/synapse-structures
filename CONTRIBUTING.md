@@ -99,13 +99,13 @@ Things the workflow relies on:
 - **The Angular package accepts any 0.x core.** Its peer range on `@synapse-engineering/structures` is `>=0.1.0 <1.0.0`, because a `^0.1.0` range would exclude 0.2.0. `nx release` keeps a range that still matches the new version and stops the release when it does not, so widen the range (for example to `>=0.1.0 <2.0.0` or `^1.0.0`) before releasing a new core major.
 - **The `repository` fields exist, even for a dry run.** `scripts/check-release-metadata.mjs` runs before anything else, dry run included, and stops the workflow when a package has no `repository.url` (see the checklist below).
 
-One-time checklist before the first release:
+One-time setup, done for 0.1.0 (kept as a record if the repository or the packages move):
 
-- [ ] Create the public GitHub repository and push `main`.
+- [x] Create the public GitHub repository and push `main`.
 - [x] Add `repository`, `homepage` and `bugs` to both `packages/*/package.json`. npm provenance rejects a package whose `repository.url` does not match the repository that built it (`git+https://github.com/NefrozDev/synapse-structures.git`); the release workflow fails fast if it is missing. Update them if the repository moves.
 - [x] Restore TypeDoc source links (`sourceLinkTemplate` in `typedoc.json`).
-- [ ] On npmjs.com, configure a trusted publisher for each package (`@synapse-engineering/structures` and `@synapse-engineering/structures-angular`): owner and repository, workflow file `release.yml`, no environment.
-- [ ] For the very first release (no tags yet), start the workflow with `first-release` ticked: it publishes both packages at 0.1.0. If npm only lets you configure a trusted publisher for an existing package, publish 0.1.0 once by hand, then tag `structures@0.1.0` and `structures-angular@0.1.0` on that commit and use the normal workflow from then on.
+- [x] On npmjs.com, configure a trusted publisher for each package (`@synapse-engineering/structures` and `@synapse-engineering/structures-angular`): owner and repository, workflow file `release.yml`, no environment.
+- [x] For the very first release (no tags yet), start the workflow with `first-release` ticked: it publishes both packages at 0.1.0. If npm only lets you configure a trusted publisher for an existing package, publish 0.1.0 once by hand, then tag `structures@0.1.0` and `structures-angular@0.1.0` on that commit and use the normal workflow from then on. (0.1.0 went the manual way; 0.1.1 onwards came from the workflow.)
 
 ## License
 
