@@ -20,6 +20,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npx nx format:check --base=origin/main
       - run: npx nx run-many -t lint test build typecheck docs
